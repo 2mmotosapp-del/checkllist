@@ -1,0 +1,4964 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Checklist de Avaliação 2M Motos - Sistema Digital</title>
+    <base target="_top">
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Orbitron:wght@400;500;600;700;800;900&family=Exo+2:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- jsPDF -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <!-- html2canvas para capturar elementos HTML -->
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    
+    <style>
+        :root {
+            --primary-red: #ff0033;
+            --primary-dark: #0a0a12;
+            --primary-gradient: linear-gradient(135deg, #ff0033 0%, #cc0029 100%);
+            --secondary-gradient: linear-gradient(135deg, #1a1a2e 0%, #0a0a12 100%);
+            --tech-gradient: linear-gradient(135deg, #0a0a12 0%, #1a1a2e 100%);
+            --glass-bg: rgba(20, 20, 35, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --accent-blue: #00a8ff;
+            --accent-green: #00ff88;
+            --accent-cyan: #00f7ff;
+            --accent-purple: #9d4edd;
+            --accent-yellow: #ffcc00;
+            --light-gray: #f5f5f7;
+            --medium-gray: #8e8e93;
+            --dark-gray: #1c1c1e;
+            --card-shadow: 0 8px 32px rgba(0, 0, 0, 0.25);
+            --card-shadow-hover: 0 12px 48px rgba(255, 0, 51, 0.3);
+            --glow-effect: 0 0 20px rgba(255, 0, 51, 0.5);
+            --glow-effect-blue: 0 0 20px rgba(0, 168, 255, 0.5);
+            --border-radius: 20px;
+            --border-radius-sm: 12px;
+            --transition: all 0.4s cubic-bezier(0.25, 0.8, 0.25, 1);
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--primary-dark);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(255, 0, 51, 0.1) 0%, transparent 20%),
+                radial-gradient(circle at 90% 80%, rgba(0, 168, 255, 0.1) 0%, transparent 20%),
+                linear-gradient(135deg, #0a0a12 0%, #1a1a2e 100%);
+            overflow-x: hidden;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                linear-gradient(90deg, transparent 47%, rgba(255, 0, 51, 0.05) 50%, transparent 53%),
+                linear-gradient(0deg, transparent 47%, rgba(0, 168, 255, 0.05) 50%, transparent 53%);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: -1;
+            opacity: 0.3;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+        }
+        
+        /* Header e Logo */
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 30px 0;
+            margin-bottom: 40px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        }
+        
+        .logo-container {
+            display: flex;
+            align-items: center;
+            gap: 35px;
+        }
+        
+        .logo {
+            height: 85px;
+            width: auto;
+            filter: drop-shadow(0 0 15px rgba(255, 0, 51, 0.5));
+            transition: var(--transition);
+            margin-right: 15px;
+        }
+        
+        .logo:hover {
+            filter: drop-shadow(0 0 25px rgba(255, 0, 51, 0.8));
+            transform: scale(1.05);
+        }
+        
+        .logo-text {
+            display: flex;
+            flex-direction: column;
+            margin-left: 10px;
+        }
+        
+        .logo-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 34px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            line-height: 1.1;
+            text-transform: uppercase;
+            text-shadow: 0 0 10px rgba(0, 247, 255, 0.3);
+            margin-bottom: 5px;
+        }
+        
+        .logo-subtitle {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 15px;
+            color: var(--accent-cyan);
+            letter-spacing: 3.5px;
+            text-transform: uppercase;
+            margin-top: 8px;
+            font-weight: 300;
+        }
+        
+        .header-badge {
+            background: var(--glass-bg);
+            padding: 12px 25px;
+            border-radius: 50px;
+            font-weight: 600;
+            font-size: 14px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+            backdrop-filter: blur(10px);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .header-badge::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transition: var(--transition);
+            z-index: -1;
+        }
+        
+        .header-badge:hover::before {
+            left: 100%;
+        }
+        
+        .header-badge i {
+            color: var(--accent-cyan);
+            font-size: 16px;
+        }
+        
+        /* Sistema de Abas */
+        .tabs-container {
+            margin-bottom: 40px;
+            position: relative;
+        }
+        
+        .tabs {
+            display: flex;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: var(--border-radius-sm);
+            padding: 8px;
+            border: 1px solid var(--glass-border);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .tabs::before {
+            content: '';
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            width: calc(50% - 8px);
+            height: calc(100% - 16px);
+            background: var(--primary-gradient);
+            border-radius: calc(var(--border-radius-sm) - 4px);
+            transition: var(--transition);
+            z-index: 1;
+        }
+        
+        .tabs.tab2-active::before {
+            transform: translateX(100%);
+        }
+        
+        .tab {
+            flex: 1;
+            padding: 18px 30px;
+            text-align: center;
+            background: transparent;
+            border: none;
+            font-family: 'Exo 2', sans-serif;
+            font-size: 16px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: var(--transition);
+            position: relative;
+            z-index: 2;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+        }
+        
+        .tab.active {
+            color: white;
+        }
+        
+        .tab-content {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        /* Progress Bar Flutuante */
+        .progress-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            width: 300px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: var(--border-radius-sm);
+            padding: 20px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--glass-border);
+            z-index: 1000;
+            transform: translateY(-20px);
+            animation: slideIn 0.5s ease forwards;
+            overflow: hidden;
+        }
+        
+        .progress-container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--primary-gradient);
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            align-items: center;
+        }
+        
+        .progress-header span {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .progress-header span:first-child {
+            color: var(--accent-cyan);
+        }
+        
+        .progress-header span:last-child {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            background: var(--primary-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            font-size: 18px;
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 4px;
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .progress-bar::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.1) 50%, 
+                transparent 100%);
+            animation: shimmer 2s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { transform: translateX(-100%); }
+            100% { transform: translateX(100%); }
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-red), var(--accent-purple));
+            border-radius: 4px;
+            width: 0%;
+            transition: width 0.8s cubic-bezier(0.34, 1.56, 0.64, 1);
+            position: relative;
+            z-index: 2;
+        }
+        
+        .progress-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, 
+                transparent 0%, 
+                rgba(255, 255, 255, 0.3) 50%, 
+                transparent 100%);
+            animation: shimmer 1.5s infinite;
+        }
+        
+        /* Título Principal */
+        .main-title {
+            text-align: center;
+            margin-bottom: 50px;
+            position: relative;
+            padding-bottom: 30px;
+        }
+        
+        .main-title h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 48px;
+            font-weight: 900;
+            background: linear-gradient(135deg, var(--accent-cyan), var(--accent-blue));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+            text-transform: uppercase;
+            position: relative;
+            display: inline-block;
+        }
+        
+        .main-title h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+            border-radius: 3px;
+        }
+        
+        .main-title p {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 18px;
+            color: var(--accent-cyan);
+            letter-spacing: 2px;
+            font-weight: 300;
+            margin-top: 20px;
+        }
+        
+        /* Cards e Layout */
+        .dashboard {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 50px;
+        }
+        
+        @media (max-width: 1200px) {
+            .dashboard {
+                grid-template-columns: 1fr;
+            }
+        }
+        
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--glass-border);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 4px;
+            height: 100%;
+            background: var(--primary-gradient);
+            transition: var(--transition);
+        }
+        
+        .card:hover {
+            box-shadow: var(--card-shadow-hover);
+            transform: translateY(-10px);
+            border-color: rgba(255, 0, 51, 0.3);
+        }
+        
+        .card:hover::before {
+            width: 8px;
+        }
+        
+        .card-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 30px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .card-title i {
+            color: var(--accent-cyan);
+            font-size: 20px;
+            background: rgba(0, 247, 255, 0.1);
+            padding: 10px;
+            border-radius: 10px;
+        }
+        
+        /* Formulário */
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 25px;
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            position: relative;
+        }
+        
+        .form-label {
+            display: block;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #fff;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .form-label i {
+            color: var(--accent-cyan);
+            font-size: 14px;
+        }
+        
+        .required-star {
+            color: var(--primary-red);
+            margin-left: 4px;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 16px 20px;
+            background: rgba(10, 10, 18, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-sm);
+            color: #fff;
+            font-size: 15px;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .form-control:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-effect-blue);
+            background: rgba(10, 10, 18, 0.9);
+        }
+        
+        .form-control.error {
+            border-color: var(--primary-red);
+            box-shadow: 0 0 15px rgba(255, 0, 51, 0.3);
+        }
+        
+        .error-message {
+            color: var(--primary-red);
+            font-size: 12px;
+            margin-top: 8px;
+            display: none;
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        select.form-control {
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2300f7ff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3e%3cpolyline points='6 9 12 15 18 9'%3e%3c/polyline%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 16px;
+            padding-right: 50px;
+        }
+        
+        textarea.form-control {
+            min-height: 140px;
+            resize: vertical;
+        }
+        
+        .inline-group {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .inline-group .form-group {
+            flex: 1;
+        }
+        
+        /* Teste Elétrica Card */
+        .electric-test-card {
+            background: rgba(20, 20, 35, 0.9);
+            border-radius: var(--border-radius);
+            padding: 35px;
+            margin-top: 30px;
+            margin-bottom: 50px;
+            border: 1px solid rgba(255, 0, 51, 0.3);
+            box-shadow: var(--card-shadow);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .electric-test-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, transparent, rgba(255, 0, 51, 0.05), transparent);
+            z-index: -1;
+        }
+        
+        .electric-test-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--accent-cyan);
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .electric-test-title i {
+            color: var(--primary-red);
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+        
+        .electric-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 20px;
+        }
+        
+        /* Upload de Fotos */
+        .upload-area {
+            border: 2px dashed rgba(0, 247, 255, 0.3);
+            border-radius: var(--border-radius);
+            padding: 50px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 15px;
+            background: rgba(10, 10, 18, 0.5);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .upload-area:hover {
+            border-color: var(--accent-cyan);
+            background: rgba(10, 10, 18, 0.8);
+            box-shadow: var(--glow-effect-blue);
+        }
+        
+        .upload-icon {
+            font-size: 56px;
+            color: var(--accent-cyan);
+            margin-bottom: 20px;
+            opacity: 0.8;
+        }
+        
+        .upload-text {
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 18px;
+            color: var(--accent-cyan);
+        }
+        
+        .upload-subtext {
+            color: var(--medium-gray);
+            font-size: 14px;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .preview-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 25px;
+        }
+        
+        .preview-item {
+            width: 100px;
+            height: 100px;
+            border-radius: 12px;
+            overflow: hidden;
+            position: relative;
+            border: 2px solid rgba(0, 247, 255, 0.3);
+            transition: var(--transition);
+        }
+        
+        .preview-item:hover {
+            border-color: var(--accent-cyan);
+            transform: scale(1.05);
+            box-shadow: var(--glow-effect-blue);
+        }
+        
+        .preview-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+        
+        .remove-preview {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            border: none;
+            border-radius: 50%;
+            width: 28px;
+            height: 28px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 14px;
+            transition: var(--transition);
+        }
+        
+        .remove-preview:hover {
+            background: var(--primary-red);
+            transform: rotate(90deg);
+        }
+        
+        /* Botões */
+        .button-group {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 50px;
+            justify-content: center;
+        }
+        
+        .btn {
+            padding: 18px 28px;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            font-size: 16px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            min-width: 200px;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+            z-index: -1;
+        }
+        
+        .btn:hover::before {
+            left: 100%;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-red), var(--accent-purple));
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 0, 51, 0.3);
+        }
+        
+        .btn-primary:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 0, 51, 0.5);
+        }
+        
+        .btn-secondary {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.4);
+            transform: translateY(-5px);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+        }
+        
+        .btn-success:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+        }
+        
+        .btn-warning {
+            background: linear-gradient(135deg, var(--accent-yellow), #e6b800);
+            color: white;
+            box-shadow: 0 5px 20px rgba(255, 204, 0, 0.3);
+        }
+        
+        .btn-warning:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(255, 204, 0, 0.5);
+        }
+        
+        .btn-purple {
+            background: linear-gradient(135deg, var(--accent-purple), #7b2cbf);
+            color: white;
+            box-shadow: 0 5px 20px rgba(157, 78, 221, 0.3);
+        }
+        
+        .btn-purple:hover {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(157, 78, 221, 0.5);
+        }
+        
+        /* Status e Spinner */
+        .status-container {
+            display: flex;
+            justify-content: center;
+            margin-top: 40px;
+        }
+        
+        .spinner {
+            display: none;
+            text-align: center;
+            padding: 30px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: var(--border-radius);
+            border: 1px solid var(--glass-border);
+            width: 300px;
+        }
+        
+        .spinner-icon {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.1);
+            border-top: 4px solid var(--accent-cyan);
+            border-radius: 50%;
+            animation: spin 1.2s linear infinite;
+            margin: 0 auto 20px;
+            position: relative;
+        }
+        
+        .spinner-icon::after {
+            content: '';
+            position: absolute;
+            top: -4px;
+            left: -4px;
+            right: -4px;
+            bottom: -4px;
+            border-radius: 50%;
+            border: 4px solid transparent;
+            border-top: 4px solid var(--primary-red);
+            animation: spin 2s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .success-message {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid var(--accent-green);
+            color: #fff;
+            padding: 30px;
+            border-radius: var(--border-radius);
+            text-align: center;
+            margin-top: 40px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .validation-summary {
+            background: rgba(255, 204, 0, 0.1);
+            border: 1px solid var(--accent-yellow);
+            color: #fff;
+            padding: 25px;
+            border-radius: var(--border-radius);
+            margin-top: 40px;
+            display: none;
+            backdrop-filter: blur(10px);
+        }
+        
+        .validation-summary h4 {
+            color: var(--accent-yellow);
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        .validation-list {
+            list-style: none;
+            padding-left: 25px;
+        }
+        
+        .validation-list li {
+            margin-bottom: 8px;
+            padding-left: 10px;
+            position: relative;
+        }
+        
+        .validation-list li::before {
+            content: '•';
+            color: var(--accent-yellow);
+            position: absolute;
+            left: -15px;
+        }
+        
+        /* Modal de Visualização PDF */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 2000;
+            overflow: hidden;
+        }
+        
+        .modal-content {
+            position: relative;
+            background: var(--tech-gradient);
+            margin: 20px auto;
+            padding: 0;
+            width: 90%;
+            height: calc(100vh - 40px);
+            border-radius: var(--border-radius);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            display: flex;
+            flex-direction: column;
+            transform: scale(0.9);
+            transition: transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+            overflow: hidden;
+            border: 1px solid rgba(0, 247, 255, 0.2);
+        }
+        
+        .modal-content.active {
+            transform: scale(1);
+        }
+        
+        .modal-header {
+            padding: 25px 35px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(10, 10, 18, 0.9);
+        }
+        
+        .modal-header h3 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 24px;
+            color: var(--accent-cyan);
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+        
+        .modal-actions {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+        
+        .modal-btn {
+            padding: 12px 24px;
+            border-radius: var(--border-radius-sm);
+            font-weight: 600;
+            font-size: 14px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            min-width: 140px;
+        }
+        
+        .modal-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+            z-index: -1;
+        }
+        
+        .modal-btn:hover::before {
+            left: 100%;
+        }
+        
+        .modal-btn.print {
+            background: linear-gradient(135deg, var(--accent-blue), #0077cc);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 168, 255, 0.3);
+        }
+        
+        .modal-btn.print:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 168, 255, 0.5);
+        }
+        
+        .modal-btn.save {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+            color: white;
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.3);
+        }
+        
+        .modal-btn.save:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 30px rgba(0, 255, 136, 0.5);
+        }
+        
+        .close-modal {
+            background: transparent;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            font-size: 28px;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: var(--transition);
+            margin-left: 15px;
+        }
+        
+        .close-modal:hover {
+            background: var(--primary-red);
+            border-color: var(--primary-red);
+            transform: rotate(90deg);
+        }
+        
+        .pdf-viewer {
+            flex: 1;
+            overflow: auto;
+            padding: 25px;
+        }
+        
+        #pdfContainer {
+            background: white;
+            min-height: 100%;
+            padding: 40px;
+            color: #333;
+            font-family: 'Inter', sans-serif;
+            border-radius: 12px;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.1);
+        }
+        
+        .pdf-header {
+            text-align: center;
+            margin-bottom: 35px;
+            padding-bottom: 25px;
+            border-bottom: 3px solid var(--primary-red);
+            position: relative;
+        }
+        
+        .pdf-header::after {
+            content: '';
+            position: absolute;
+            bottom: -3px;
+            left: 25%;
+            width: 50%;
+            height: 3px;
+            background: var(--accent-cyan);
+        }
+        
+        .pdf-logo {
+            height: 90px;
+            margin-bottom: 15px;
+            filter: drop-shadow(0 5px 15px rgba(0, 0, 0, 0.3));
+        }
+        
+        .pdf-title {
+            color: var(--primary-red);
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            margin-bottom: 8px;
+            text-transform: uppercase;
+            line-height: 1.2;
+        }
+        
+        .pdf-subtitle {
+            color: #666;
+            font-size: 16px;
+            font-family: 'Exo 2', sans-serif;
+            margin-top: 5px;
+        }
+        
+        .pdf-section {
+            margin-bottom: 30px;
+            page-break-inside: avoid;
+        }
+        
+        .pdf-section-title {
+            background: linear-gradient(90deg, #f0f0f0, #e0e0e0);
+            padding: 12px 20px;
+            border-left: 6px solid var(--primary-red);
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 20px;
+            font-family: 'Exo 2', sans-serif;
+            border-radius: 0 8px 8px 0;
+        }
+        
+        .pdf-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 20px;
+        }
+        
+        .pdf-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px dashed #eee;
+        }
+        
+        .pdf-label {
+            font-weight: 600;
+            color: #555;
+            font-size: 14px;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .pdf-value {
+            color: #222;
+            padding: 8px 0;
+            font-size: 15px;
+            font-weight: 500;
+        }
+        
+        .pdf-obs {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 10px;
+            border-left: 6px solid var(--accent-blue);
+            margin-top: 15px;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .pdf-footer {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px solid #eee;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+        
+        .pdf-signature {
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 2px dashed #ccc;
+            display: flex;
+            justify-content: space-between;
+            gap: 40px;
+        }
+        
+        .signature-line {
+            flex: 1;
+            text-align: center;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 10px;
+            min-height: 180px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+        
+        .signature-title {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 15px;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            font-size: 16px;
+        }
+        
+        .signature-space {
+            flex: 1;
+            border-bottom: 2px solid #333;
+            margin: 20px 0;
+            min-height: 80px;
+            display: flex;
+            align-items: flex-end;
+            justify-content: center;
+        }
+        
+        .signature-info {
+            color: #666;
+            font-size: 12px;
+            margin-top: 10px;
+        }
+        
+        .pdf-generated {
+            margin-top: 40px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-radius: 10px;
+            text-align: center;
+            font-style: italic;
+            color: #555;
+        }
+        
+        /* Termo de Responsabilidade */
+        .pdf-termo {
+            margin-top: 40px;
+            padding: 30px;
+            background: #f9f9f9;
+            border: 2px solid #ddd;
+            border-radius: 10px;
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .termo-title {
+            font-family: 'Exo 2', sans-serif;
+            font-size: 20px;
+            font-weight: 700;
+            color: #333;
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid var(--primary-red);
+        }
+        
+        .termo-text {
+            font-size: 14px;
+            line-height: 1.8;
+            color: #444;
+            margin-bottom: 25px;
+            text-align: justify;
+        }
+        
+        .termo-assinatura {
+            margin-top: 30px;
+        }
+        
+        .assinatura-box {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        
+        .assinatura-title {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 15px;
+            font-size: 16px;
+            font-family: 'Exo 2', sans-serif;
+        }
+        
+        .assinatura-line {
+            border-bottom: 1px solid #333;
+            margin-bottom: 10px;
+            padding-bottom: 25px;
+            min-height: 30px;
+        }
+        
+        .assinatura-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        .termo-declaracao {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f0f0f0;
+            border-left: 4px solid var(--accent-blue);
+            border-radius: 6px;
+            font-size: 13px;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 80px;
+            padding-top: 40px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--medium-gray);
+            font-size: 14px;
+            position: relative;
+        }
+        
+        .footer::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 25%;
+            width: 50%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        }
+        
+        .footer p:first-child {
+            font-family: 'Exo 2', sans-serif;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+        }
+        
+        .footer p:last-child {
+            font-size: 12px;
+            color: var(--accent-cyan);
+            opacity: 0.7;
+        }
+        
+        /* Responsividade */
+        @media (max-width: 1200px) {
+            .progress-container {
+                position: relative;
+                top: 0;
+                right: 0;
+                width: 100%;
+                margin-bottom: 30px;
+            }
+        }
+        
+        @media (max-width: 992px) {
+            .main-title h1 {
+                font-size: 36px;
+            }
+            
+            .logo-title {
+                font-size: 28px;
+            }
+            
+            .dashboard {
+                gap: 30px;
+            }
+            
+            .card {
+                padding: 25px;
+            }
+            
+            .button-group {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .btn {
+                min-width: 100%;
+                max-width: 400px;
+            }
+            
+            .pdf-signature {
+                flex-direction: column;
+                gap: 30px;
+            }
+            
+            .modal-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .modal-actions {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .modal-btn {
+                flex: 1;
+                min-width: 0;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 25px;
+            }
+            
+            .header-badge {
+                align-self: flex-start;
+            }
+            
+            .main-title h1 {
+                font-size: 28px;
+            }
+            
+            .card {
+                padding: 20px;
+            }
+            
+            .form-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .electric-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-content {
+                width: 95%;
+                height: calc(100vh - 20px);
+                margin: 10px auto;
+            }
+            
+            .pdf-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .modal-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .modal-btn {
+                width: 100%;
+            }
+            
+            .close-modal {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+            
+            .logo-container {
+                gap: 20px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .logo {
+                height: 60px;
+                margin-bottom: 10px;
+            }
+            
+            .logo-text {
+                margin-left: 0;
+            }
+        }
+        
+        /* Animações Tech */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .tech-element {
+            animation: float 6s ease-in-out infinite;
+        }
+        
+        /* Notificações */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 20px 25px;
+            border-radius: var(--border-radius-sm);
+            color: white;
+            font-weight: 500;
+            z-index: 3000;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+            transform: translateX(120%);
+            transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+            max-width: 350px;
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            overflow: hidden;
+        }
+        
+        .notification::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+        }
+        
+        .notification.success {
+            background: rgba(0, 255, 136, 0.15);
+            border-color: rgba(0, 255, 136, 0.3);
+        }
+        
+        .notification.success::before {
+            background: linear-gradient(90deg, var(--accent-green), #00cc6a);
+        }
+        
+        .notification.error {
+            background: rgba(255, 0, 51, 0.15);
+            border-color: rgba(255, 0, 51, 0.3);
+        }
+        
+        .notification.error::before {
+            background: linear-gradient(90deg, var(--primary-red), #cc0029);
+        }
+        
+        .notification.warning {
+            background: rgba(255, 204, 0, 0.15);
+            border-color: rgba(255, 204, 0, 0.3);
+        }
+        
+        .notification.warning::before {
+            background: linear-gradient(90deg, var(--accent-yellow), #e6b800);
+        }
+        
+        .notification.info {
+            background: rgba(0, 168, 255, 0.15);
+            border-color: rgba(0, 168, 255, 0.3);
+        }
+        
+        .notification.info::before {
+            background: linear-gradient(90deg, var(--accent-blue), #0077cc);
+        }
+        
+        .notification.show {
+            transform: translateX(0);
+        }
+        
+        /* Botões flutuantes no PDF Viewer */
+        .pdf-action-buttons {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            z-index: 100;
+        }
+        
+        .floating-btn {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.4);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+        }
+        
+        .floating-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.3), transparent);
+            transition: var(--transition);
+            z-index: -1;
+        }
+        
+        .floating-btn:hover::before {
+            left: 100%;
+        }
+        
+        .floating-btn.print {
+            background: linear-gradient(135deg, var(--accent-blue), #0077cc);
+        }
+        
+        .floating-btn.save {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+        }
+        
+        .floating-btn:hover {
+            transform: translateY(-5px) scale(1.1);
+            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.6);
+        }
+        
+        .floating-btn .btn-tooltip {
+            position: absolute;
+            right: 70px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            white-space: nowrap;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .floating-btn:hover .btn-tooltip {
+            opacity: 1;
+        }
+        
+        @media (max-width: 768px) {
+            .pdf-action-buttons {
+                bottom: 20px;
+                right: 20px;
+            }
+            
+            .floating-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 20px;
+            }
+        }
+        
+        /* ESTILOS PARA A SEÇÃO DE CHECKLISTS SALVOS */
+        .checklists-section {
+            margin-top: 60px;
+            padding: 40px 0;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            position: relative;
+        }
+        
+        .checklists-section::before {
+            content: '';
+            position: absolute;
+            top: -1px;
+            left: 0;
+            width: 100%;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent-cyan), transparent);
+        }
+        
+        .checklists-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        
+        .checklists-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--accent-cyan);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .checklists-title i {
+            background: rgba(0, 247, 255, 0.1);
+            padding: 12px;
+            border-radius: 12px;
+            font-size: 20px;
+        }
+        
+        .checklists-controls {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .search-box {
+            position: relative;
+            min-width: 250px;
+        }
+        
+        .search-box i {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--accent-cyan);
+            font-size: 16px;
+            z-index: 2;
+        }
+        
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 45px;
+            background: rgba(10, 10, 18, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-sm);
+            color: #fff;
+            font-size: 14px;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+        }
+        
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-effect-blue);
+            background: rgba(10, 10, 18, 0.9);
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+        
+        .filter-select {
+            padding: 14px 20px;
+            background: rgba(10, 10, 18, 0.7);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius-sm);
+            color: #fff;
+            font-size: 14px;
+            transition: var(--transition);
+            font-family: 'Inter', sans-serif;
+            min-width: 150px;
+        }
+        
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-effect-blue);
+        }
+        
+        .btn-refresh {
+            padding: 14px 20px;
+            background: rgba(0, 168, 255, 0.1);
+            border: 1px solid rgba(0, 168, 255, 0.3);
+            border-radius: var(--border-radius-sm);
+            color: var(--accent-blue);
+            font-size: 14px;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+        }
+        
+        .btn-refresh:hover {
+            background: rgba(0, 168, 255, 0.2);
+            border-color: var(--accent-blue);
+            transform: translateY(-2px);
+        }
+        
+        .checklists-table-container {
+            background: var(--glass-bg);
+            backdrop-filter: blur(15px);
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--card-shadow);
+            border: 1px solid var(--glass-border);
+            overflow-x: auto;
+        }
+        
+        .checklists-table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 800px;
+        }
+        
+        .checklists-table thead {
+            background: rgba(0, 0, 0, 0.3);
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+        
+        .checklists-table th {
+            padding: 18px 15px;
+            text-align: left;
+            font-family: 'Exo 2', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--accent-cyan);
+        }
+        
+        .checklists-table tbody tr {
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+        
+        .checklists-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.05);
+        }
+        
+        .checklists-table td {
+            padding: 20px 15px;
+            vertical-align: middle;
+        }
+        
+        .checklist-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+        
+        .checklist-placa {
+            font-family: 'Orbitron', sans-serif;
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--accent-green);
+        }
+        
+        .checklist-date {
+            font-size: 12px;
+            color: var(--medium-gray);
+        }
+        
+        .checklist-name {
+            font-weight: 600;
+            font-size: 15px;
+            color: #fff;
+        }
+        
+        .checklist-status {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .status-completed {
+            background: rgba(0, 255, 136, 0.1);
+            color: var(--accent-green);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+        }
+        
+        .status-pending {
+            background: rgba(255, 204, 0, 0.1);
+            color: var(--accent-yellow);
+            border: 1px solid rgba(255, 204, 0, 0.3);
+        }
+        
+        .checklist-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+        }
+        
+        .btn-action {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: none;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn-action::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: var(--transition);
+        }
+        
+        .btn-action:hover::before {
+            left: 100%;
+        }
+        
+        .btn-view {
+            background: linear-gradient(135deg, var(--accent-blue), #0077cc);
+            color: white;
+        }
+        
+        .btn-view:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 168, 255, 0.5);
+        }
+        
+        .btn-delete {
+            background: linear-gradient(135deg, var(--primary-red), #cc0029);
+            color: white;
+        }
+        
+        .btn-delete:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(255, 0, 51, 0.5);
+        }
+        
+        .btn-download {
+            background: linear-gradient(135deg, var(--accent-green), #00cc6a);
+            color: white;
+        }
+        
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(0, 255, 136, 0.5);
+        }
+        
+        .no-checklists {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--medium-gray);
+            font-family: 'Exo 2', sans-serif;
+            font-size: 16px;
+        }
+        
+        .no-checklists i {
+            font-size: 48px;
+            margin-bottom: 20px;
+            color: var(--accent-cyan);
+            opacity: 0.5;
+        }
+        
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+            flex-wrap: wrap;
+        }
+        
+        .pagination-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            background: rgba(10, 10, 18, 0.7);
+            color: white;
+            cursor: pointer;
+            transition: var(--transition);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .pagination-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-cyan);
+        }
+        
+        .pagination-btn.active {
+            background: var(--primary-gradient);
+            border-color: var(--primary-red);
+            color: white;
+        }
+        
+        .pagination-info {
+            color: var(--medium-gray);
+            font-size: 14px;
+            margin: 0 10px;
+        }
+        
+        /* Modal de confirmação de exclusão */
+        .confirmation-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 3000;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .confirmation-content {
+            background: var(--tech-gradient);
+            padding: 40px;
+            border-radius: var(--border-radius);
+            max-width: 500px;
+            width: 90%;
+            text-align: center;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            border: 1px solid rgba(255, 0, 51, 0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+        
+        .confirmation-content.active {
+            transform: scale(1);
+        }
+        
+        .confirmation-icon {
+            font-size: 60px;
+            color: var(--primary-red);
+            margin-bottom: 20px;
+        }
+        
+        .confirmation-title {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 22px;
+            color: white;
+            margin-bottom: 15px;
+        }
+        
+        .confirmation-message {
+            color: var(--medium-gray);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+        
+        .confirmation-buttons {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+        }
+        
+        .btn-confirm {
+            padding: 14px 30px;
+            border-radius: var(--border-radius-sm);
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 14px;
+            transition: var(--transition);
+            min-width: 120px;
+            font-family: 'Exo 2', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+        
+        .btn-confirm.delete {
+            background: linear-gradient(135deg, var(--primary-red), #cc0029);
+            color: white;
+        }
+        
+        .btn-confirm.delete:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 5px 20px rgba(255, 0, 51, 0.5);
+        }
+        
+        .btn-confirm.cancel {
+            background: transparent;
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .btn-confirm.cancel:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.4);
+        }
+        
+        /* Estilos para autocomplete */
+        .autocomplete-container {
+            position: relative;
+        }
+        
+        .autocomplete-list {
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: rgba(10, 10, 18, 0.95);
+            border: 1px solid var(--accent-cyan);
+            border-radius: 0 0 var(--border-radius-sm) var(--border-radius-sm);
+            max-height: 200px;
+            overflow-y: auto;
+            z-index: 1000;
+            display: none;
+            backdrop-filter: blur(15px);
+        }
+        
+        .autocomplete-item {
+            padding: 12px 20px;
+            cursor: pointer;
+            transition: var(--transition);
+            color: #fff;
+            font-family: 'Inter', sans-serif;
+            font-size: 14px;
+        }
+        
+        .autocomplete-item:hover {
+            background: rgba(0, 247, 255, 0.2);
+            color: var(--accent-cyan);
+        }
+        
+        .autocomplete-item.active {
+            background: rgba(0, 247, 255, 0.3);
+            color: var(--accent-cyan);
+        }
+        
+        /* Estilos responsivos */
+        @media (max-width: 768px) {
+            .checklists-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .checklists-controls {
+                width: 100%;
+            }
+            
+            .search-box {
+                width: 100%;
+                min-width: auto;
+            }
+            
+            .filter-group {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .filter-select {
+                flex: 1;
+                min-width: 0;
+            }
+            
+            .checklists-table th,
+            .checklists-table td {
+                padding: 12px 8px;
+                font-size: 12px;
+            }
+            
+            .checklist-actions {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            .btn-action {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+            
+            .confirmation-content {
+                padding: 30px 20px;
+            }
+            
+            .confirmation-buttons {
+                flex-direction: column;
+            }
+            
+            .btn-confirm {
+                width: 100%;
+            }
+        }
+        
+        /* Animações */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .checklist-row {
+            animation: fadeIn 0.5s ease forwards;
+        }
+    </style>
+</head>
+<body>
+    <!-- Progress Bar Flutuante -->
+    <div class="progress-container tech-element">
+        <div class="progress-header">
+            <span><i class="fas fa-chart-line"></i> Progresso do Formulário</span>
+            <span id="progressPercentage">0%</span>
+        </div>
+        <div class="progress-bar">
+            <div class="progress-fill" id="progressFill"></div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="logo-container">
+                <img src="https://i.ibb.co/DD98rjsH/logo1.png" alt="2M Motos Logo" class="logo" id="logoImg">
+                <div class="logo-text">
+                    <div class="logo-title">2M MOTOS</div>
+                    <div class="logo-subtitle">Sistema de Avaliação Digital</div>
+                </div>
+            </div>
+            <div class="header-badge">
+                <i class="fas fa-file-pdf"></i>
+                <span>Gerador de PDF Profissional</span>
+            </div>
+        </div>
+        
+        <!-- Sistema de Abas -->
+        <div class="tabs-container">
+            <div class="tabs" id="tabs">
+                <button class="tab active" onclick="openTab('formulario')" id="tabFormulario">
+                    <i class="fas fa-edit"></i> Novo Checklist
+                </button>
+                <button class="tab" onclick="openTab('checklists')" id="tabChecklists">
+                    <i class="fas fa-folder-open"></i> Checklists Salvos
+                </button>
+            </div>
+        </div>
+        
+        <!-- Conteúdo da Aba Formulário -->
+        <div id="formulario" class="tab-content active">
+            <!-- Título Principal -->
+            <div class="main-title">
+                <h1>CHECKLIST DE AVALIAÇÃO DE MOTOS</h1>
+                <p>Sistema completo para avaliação, documentação e geração de relatórios</p>
+            </div>
+            
+            <!-- Dashboard com Cards -->
+            <div class="dashboard">
+                <!-- Card de Informações Básicas -->
+                <div class="card tech-element">
+                    <div class="card-title">
+                        <i class="fas fa-motorcycle"></i>
+                        <span>Informações Básicas</span>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-id-card"></i>
+                                PLACA <span class="required-star">*</span>
+                            </label>
+                            <input type="text" id="placa" class="form-control" maxlength="8" placeholder="ABC-1D23" style="text-transform: uppercase;" required>
+                            <div class="error-message" id="placaError">Por favor, insira uma placa válida (ex: ABC-1D23)</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-user"></i>
+                                NOME DO CLIENTE <span class="required-star">*</span>
+                            </label>
+                            <input type="text" id="nomeCliente" class="form-control" placeholder="Nome completo do cliente" required>
+                            <div class="error-message" id="nomeClienteError">Por favor, insira o nome do cliente</div>
+                        </div>
+                        
+                        <div class="form-group autocomplete-container">
+                            <label class="form-label">
+                                <i class="fas fa-tag"></i>
+                                MARCA DA MOTO
+                            </label>
+                            <input type="text" id="marcaMoto" class="form-control" placeholder="Ex: Honda, Yamaha, etc." list="marcaOptions">
+                            <datalist id="marcaOptions">
+                                <option value="Honda">
+                                <option value="Yamaha">
+                                <option value="Suzuki">
+                                <option value="Kawasaki">
+                                <option value="Harley-Davidson">
+                                <option value="BMW">
+                                <option value="Ducati">
+                                <option value="KTM">
+                                <option value="Triumph">
+                                <option value="Royal Enfield">
+                                <option value="Kawasaki">
+                                <option value="Husqvarna">
+                                <option value="MV Agusta">
+                                <option value="Indian">
+                                <option value="Bajaj">
+                                <option value="Kymco">
+                                <option value="Shineray">
+                            </datalist>
+                        </div>
+                        
+                        <div class="form-group autocomplete-container">
+                            <label class="form-label">
+                                <i class="fas fa-cog"></i>
+                                MODELO DA MOTO
+                            </label>
+                            <input type="text" id="modeloMoto" class="form-control" placeholder="Ex: CB 500, Fazer 250, etc." list="modeloOptions">
+                            <datalist id="modeloOptions">
+                                <option value="CB 500">
+                                <option value="CB 650">
+                                <option value="CB 1000">
+                                <option value="Fazer 250">
+                                <option value="MT-07">
+                                <option value="MT-09">
+                                <option value="GSX-R 1000">
+                                <option value="Ninja 300">
+                                <option value="Ninja 650">
+                                <option value="Harley Sportster">
+                                <option value="BMW R 1250 GS">
+                                <option value="Ducati Monster">
+                                <option value="KTM Duke 390">
+                                <option value="Triumph Street Triple">
+                                <option value="Royal Enfield Classic 350">
+                                <option value="Honda CG 160">
+                                <option value="Yamaha YBR 125">
+                                <option value="Suzuki Intruder">
+                                <option value="Kawasaki Z900">
+                                <option value="Honda Biz 125">
+                                <option value="Yamaha XTZ 250">
+                                <option value="Honda PCX">
+                                <option value="Yamaha NMAX">
+                            </datalist>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-tachometer-alt"></i>
+                                KM Atual <span class="required-star">*</span>
+                            </label>
+                            <input type="number" id="km" class="form-control" placeholder="Ex: 15000" required min="0" max="1000000">
+                            <div class="error-message" id="kmError">Por favor, insira a quilometragem atual</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-calendar-alt"></i>
+                                Data da Avaliação <span class="required-star">*</span>
+                            </label>
+                            <input type="date" id="dataAvaliacao" class="form-control" required>
+                            <div class="error-message" id="dataError">Por favor, selecione uma data</div>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-map-marker-alt"></i>
+                                Local da Avaliação
+                            </label>
+                            <select id="localAvaliacao" class="form-control">
+                                <option value="">Selecione uma cidade</option>
+                                <option value="Aparecida de Goiânia - GO">Aparecida de Goiânia - GO</option>
+                                <option value="São Paulo - SP">São Paulo - SP</option>
+                                <option value="Rio de Janeiro - RJ">Rio de Janeiro - RJ</option>
+                                <option value="Belo Horizonte - MG">Belo Horizonte - MG</option>
+                                <option value="Brasília - DF">Brasília - DF</option>
+                                <option value="Goiânia - GO">Goiânia - GO</option>
+                                <option value="Campinas - SP">Campinas - SP</option>
+                                <option value="São Bernardo do Campo - SP">São Bernardo do Campo - SP</option>
+                                <option value="Santos - SP">Santos - SP</option>
+                                <option value="Sorocaba - SP">Sorocaba - SP</option>
+                                <option value="São José dos Campos - SP">São José dos Campos - SP</option>
+                                <option value="Ribeirão Preto - SP">Ribeirão Preto - SP</option>
+                                <option value="Uberlândia - MG">Uberlândia - MG</option>
+                                <option value="Contagem - MG">Contagem - MG</option>
+                                <option value="Juiz de Fora - MG">Juiz de Fora - MG</option>
+                                <option value="Betim - MG">Betim - MG</option>
+                                <option value="Montes Claros - MG">Montes Claros - MG</option>
+                                <option value="Teresina - PI">Teresina - PI</option>
+                                <option value="Florianópolis - SC">Florianópolis - SC</option>
+                                <option value="Palmas - TO">Palmas - TO</option>
+                                <option value="Outra cidade">Outra cidade</option>
+                            </select>
+                            <input type="text" id="localCustom" class="form-control" placeholder="Digite a cidade e estado" style="display: none; margin-top: 10px;">
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Card de Documentação e Acessórios -->
+                <div class="card tech-element">
+                    <div class="card-title">
+                        <i class="fas fa-clipboard-check"></i>
+                        <span>Documentação e Acessórios</span>
+                    </div>
+                    
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-book"></i>
+                                Possui Manual?
+                            </label>
+                            <select id="manual" class="form-control">
+                                <option value="">Selecione</option>
+                                <option>Sim</option>
+                                <option>Não</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-key"></i>
+                                Chave Reserva?
+                            </label>
+                            <select id="chave_reserva" class="form-control">
+                                <option value="">Selecione</option>
+                                <option>Sim</option>
+                                <option>Não</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-gavel"></i>
+                                Passagem por Leilão?
+                            </label>
+                            <select id="leilao" class="form-control">
+                                <option value="">Selecione</option>
+                                <option>Sim</option>
+                                <option>Não</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-satellite-dish"></i>
+                                Possui Rastreador?
+                            </label>
+                            <select id="rastreador" class="form-control">
+                                <option value="">Selecione</option>
+                                <option>Sim</option>
+                                <option>Não</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label class="form-label">
+                                <i class="fas fa-oil-can"></i>
+                                Última Troca de Óleo
+                            </label>
+                            <input type="text" id="troca_oleo" class="form-control" placeholder="Data ou Km">
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Card de Condições da Moto -->
+            <div class="card tech-element">
+                <div class="card-title">
+                    <i class="fas fa-clipboard-list"></i>
+                    <span>Condições da Motocicleta</span>
+                </div>
+                
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label class="form-label">Detalhe no Painel</label>
+                        <select id="detalhe_painel" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Manchas na Tela</option>
+                            <option>Visor Trincado</option>
+                            <option>Em Boas Condições</option>
+                            <option>Botões não funcionam</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Roda Dianteira</label>
+                        <select id="roda_dianteira" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Boa</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Roda Traseira</label>
+                        <select id="roda_traseira" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Boa</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pneu Dianteiro</label>
+                        <select id="pneu_dianteiro" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Bom</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pneu Traseiro</label>
+                        <select id="pneu_traseiro" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Bom</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Vazamento Motor</label>
+                        <select id="vazamento_motor" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Sim</option>
+                            <option>Não</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Vazamento Bengala</label>
+                        <select id="vazamento_bengala" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Sim</option>
+                            <option>Não</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pastilha Dianteira</label>
+                        <select id="pastilha_diant" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Em Boas Condições</option>
+                            <option>Desgaste Médio</option>
+                            <option>Desgaste Alto</option>
+                            <option>Com Ruido</option>
+                            <option>Com Vibração</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pastilha Traseira</label>
+                        <select id="pastilha_tras" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Em Boas Condições</option>
+                            <option>Desgaste Médio</option>
+                            <option>Desgaste Alto</option>
+                            <option>Com Ruido</option>
+                            <option>Com Vibração</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Pintura Geral</label>
+                        <select id="pintura" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Boa</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Retrovisores</label>
+                        <select id="retrovisores" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Em Boas Condições</option>
+                            <option>Em Média Condição</option>
+                            <option>Em Péssima Condição</option>
+                            <option>Arranhado</option>
+                            <option>Riscado</option>
+                            <option>Quebrado</option>
+                            <option>Espelho Trincado</option>
+                            <option>Espelho Manchado</option>
+                            <option>Carcaça Danificado</option>
+                            <option>Fixação Comprometida</option>
+                            <option>Ajuste Frouxo</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Manetes</label>
+                        <select id="manetes" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Em Boas Condições</option>
+                            <option>Quebrado</option>
+                            <option>Enpenamento</option>
+                            <option>Desgaste</option>
+                            <option>Folga Excessiva</option>
+                            <option>Arranhões</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Setas</label>
+                        <select id="setas" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Ok</option>
+                            <option>Não Funciona</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Bateria</label>
+                        <select id="bateria" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Boa</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Relação / Transmissão</label>
+                        <select id="relacao" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Boa</option>
+                            <option>Regular</option>
+                            <option>Ruim</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Teste Elétrica -->
+            <div class="electric-test-card tech-element">
+                <div class="electric-test-title">
+                    <i class="fas fa-bolt"></i>
+                    <span>TESTE GERAL DE ELÉTRICA PARA VISTORIA DE TRANSFERÊNCIA</span>
+                </div>
+                
+                <div class="electric-grid">
+                    <div class="form-group">
+                        <label class="form-label">Farol</label>
+                        <select id="farol" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Ok</option>
+                            <option>Não Funciona</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Buzina</label>
+                        <select id="buzina" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Ok</option>
+                            <option>Não Funciona</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Funcionamento das Setas</label>
+                        <select id="func_setas" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Ok</option>
+                            <option>Não Funciona</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Funcionamento da Luz de Freio</label>
+                        <select id="luz_freio" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Ok</option>
+                            <option>Não Funciona</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Luz Alta e Baixa</label>
+                        <select id="luz_alta_baixa" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Ok</option>
+                            <option>Não Funciona</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label class="form-label">Iluminador de Placa</label>
+                        <select id="iluminador" class="form-control">
+                            <option value="">Selecione</option>
+                            <option>Ok</option>
+                            <option>Não Funciona</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Card de Observações e Fotos -->
+            <div class="card tech-element">
+                <div class="card-title">
+                    <i class="fas fa-comment-alt"></i>
+                    <span>Observações e Documentação Fotográfica</span>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-sticky-note"></i>
+                        Observação
+                    </label>
+                    <textarea id="observacao" class="form-control" placeholder="Escreva observações adicionais sobre a motocicleta..." rows="5"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-camera"></i>
+                        Fotos da Motocicleta (máx. 10)
+                    </label>
+                    
+                    <div class="upload-area" id="uploadArea">
+                        <div class="upload-icon">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                        </div>
+                        <div class="upload-text">Arraste e solte as fotos aqui</div>
+                        <div class="upload-subtext">ou clique para selecionar (máx. 10 fotos, 5MB cada)</div>
+                        <input type="file" id="fileInput" accept="image/*" multiple style="display: none;">
+                    </div>
+                    
+                    <div class="preview-container" id="previewContainer">
+                        <!-- As pré-visualizações das fotos serão inseridas aqui -->
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Validação Sumário -->
+            <div class="validation-summary" id="validationSummary">
+                <h4><i class="fas fa-exclamation-triangle"></i> Corrija os seguintes erros:</h4>
+                <ul class="validation-list" id="validationList">
+                    <!-- Itens de validação serão adicionados aqui -->
+                </ul>
+            </div>
+            
+            <!-- Botões de Ação -->
+            <div class="button-group">
+                <button class="btn btn-secondary" id="btnLimpar">
+                    <i class="fas fa-broom"></i>
+                    Limpar Formulário
+                </button>
+                
+                <button class="btn btn-purple" id="btnGerarPDF">
+                    <i class="fas fa-file-pdf"></i>
+                    Gerar PDF
+                </button>
+                
+                <button class="btn btn-success" id="btnVisualizarPDF" disabled>
+                    <i class="fas fa-eye"></i>
+                    Visualizar PDF
+                </button>
+                
+                <button class="btn btn-primary" id="btnSalvarPDF" disabled>
+                    <i class="fas fa-download"></i>
+                    Salvar PDF
+                </button>
+                
+                <button class="btn btn-success" id="btnSalvarChecklist" disabled>
+                    <i class="fas fa-save"></i>
+                    Salvar Checklist
+                </button>
+            </div>
+            
+            <!-- Spinner e Status -->
+            <div class="status-container">
+                <div class="spinner" id="spinner">
+                    <div class="spinner-icon"></div>
+                    <p>Gerando documento PDF...</p>
+                </div>
+                
+                <div class="success-message" id="successMessage">
+                    <i class="fas fa-check-circle" style="font-size: 56px; margin-bottom: 20px; color: var(--accent-green);"></i>
+                    <h3 style="font-family: 'Exo 2', sans-serif; margin-bottom: 10px;">PDF gerado com sucesso!</h3>
+                    <p>Clique em "Visualizar PDF" para ver o documento ou "Salvar PDF" para baixar.</p>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Conteúdo da Aba Checklists Salvos -->
+        <div id="checklists" class="tab-content">
+            <div class="checklists-section tech-element">
+                <div class="checklists-header">
+                    <div class="checklists-title">
+                        <i class="fas fa-folder-open"></i>
+                        <span>CHECKLISTS SALVOS</span>
+                    </div>
+                    
+                    <div class="checklists-controls">
+                        <div class="search-box">
+                            <i class="fas fa-search"></i>
+                            <input type="text" id="searchInput" class="search-input" placeholder="Buscar por placa, nome ou local...">
+                        </div>
+                        
+                        <div class="filter-group">
+                            <select id="filterDate" class="filter-select">
+                                <option value="">Filtrar por data</option>
+                                <option value="today">Hoje</option>
+                                <option value="week">Esta semana</option>
+                                <option value="month">Este mês</option>
+                                <option value="year">Este ano</option>
+                                <option value="custom">Personalizado</option>
+                            </select>
+                            
+                            <select id="filterStatus" class="filter-select">
+                                <option value="">Todos os status</option>
+                                <option value="completed">Concluídos</option>
+                                <option value="pending">Pendentes</option>
+                            </select>
+                            
+                            <button class="btn-refresh" id="btnRefresh">
+                                <i class="fas fa-sync-alt"></i>
+                                <span>Atualizar</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="checklists-table-container">
+                    <table class="checklists-table">
+                        <thead>
+                            <tr>
+                                <th>PLACA</th>
+                                <th>NOME/CLIENTE</th>
+                                <th>DATA</th>
+                                <th>LOCAL</th>
+                                <th>STATUS</th>
+                                <th>AÇÕES</th>
+                            </tr>
+                        </thead>
+                        <tbody id="checklistsTableBody">
+                            <!-- Checklists serão carregados aqui dinamicamente -->
+                        </tbody>
+                    </table>
+                    
+                    <div id="noChecklistsMessage" class="no-checklists" style="display: none;">
+                        <i class="fas fa-folder-open"></i>
+                        <h3>Nenhum checklist salvo encontrado</h3>
+                        <p>Gere seu primeiro checklist usando o formulário acima</p>
+                    </div>
+                </div>
+                
+                <div class="pagination" id="pagination" style="display: none;">
+                    <button class="pagination-btn" id="prevPage">
+                        <i class="fas fa-chevron-left"></i>
+                    </button>
+                    <span class="pagination-info" id="pageInfo">Página 1 de 1</span>
+                    <button class="pagination-btn" id="nextPage">
+                        <i class="fas fa-chevron-right"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Footer -->
+        <div class="footer">
+            <p>© 2025 — 2M Motos | Sistema Digital de Avaliação | Gerador de PDF Integrado</p>
+            <p style="margin-top: 10px; font-size: 12px;">v3.2 • Tecnologia Futurista • Dashboard Profissional</p>
+        </div>
+    </div>
+    
+    <!-- Modal para Visualização do PDF -->
+    <div class="modal" id="pdfModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Visualização do Checklist em PDF</h3>
+                <div class="modal-actions">
+                    <button class="modal-btn print" id="btnImprimirPDF">
+                        <i class="fas fa-print"></i>
+                        <span>Imprimir</span>
+                    </button>
+                    <button class="modal-btn save" id="btnSalvarModalPDF">
+                        <i class="fas fa-download"></i>
+                        <span>Salvar PDF</span>
+                    </button>
+                    <button class="close-modal" id="closeModal">&times;</button>
+                </div>
+            </div>
+            <div class="pdf-viewer">
+                <div id="pdfContainer">
+                    <!-- O conteúdo do PDF será renderizado aqui -->
+                </div>
+            </div>
+            
+            <!-- Botões Flutuantes -->
+            <div class="pdf-action-buttons">
+                <button class="floating-btn print" id="btnImprimirFloating" title="Imprimir">
+                    <i class="fas fa-print"></i>
+                    <span class="btn-tooltip">Imprimir</span>
+                </button>
+                <button class="floating-btn save" id="btnSalvarFloating" title="Salvar PDF">
+                    <i class="fas fa-download"></i>
+                    <span class="btn-tooltip">Salvar PDF</span>
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Modal de Confirmação de Exclusão -->
+    <div class="confirmation-modal" id="confirmationModal">
+        <div class="confirmation-content">
+            <div class="confirmation-icon">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <h3 class="confirmation-title">Confirmar Exclusão</h3>
+            <p class="confirmation-message" id="confirmationMessage">
+                Tem certeza que deseja excluir este checklist? Esta ação não pode ser desfeita.
+            </p>
+            <div class="confirmation-buttons">
+                <button class="btn-confirm cancel" id="btnCancelDelete">Cancelar</button>
+                <button class="btn-confirm delete" id="btnConfirmDelete">Excluir</button>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // ============================================
+        // ELEMENTOS DOM PRINCIPAIS
+        // ============================================
+        
+        // Elementos existentes
+        const uploadArea = document.getElementById('uploadArea');
+        const fileInput = document.getElementById('fileInput');
+        const previewContainer = document.getElementById('previewContainer');
+        const btnLimpar = document.getElementById('btnLimpar');
+        const btnGerarPDF = document.getElementById('btnGerarPDF');
+        const btnVisualizarPDF = document.getElementById('btnVisualizarPDF');
+        const btnSalvarPDF = document.getElementById('btnSalvarPDF');
+        const btnImprimirPDF = document.getElementById('btnImprimirPDF');
+        const btnSalvarModalPDF = document.getElementById('btnSalvarModalPDF');
+        const btnImprimirFloating = document.getElementById('btnImprimirFloating');
+        const btnSalvarFloating = document.getElementById('btnSalvarFloating');
+        const spinner = document.getElementById('spinner');
+        const successMessage = document.getElementById('successMessage');
+        const pdfModal = document.getElementById('pdfModal');
+        const closeModal = document.getElementById('closeModal');
+        const pdfContainer = document.getElementById('pdfContainer');
+        const validationSummary = document.getElementById('validationSummary');
+        const validationList = document.getElementById('validationList');
+        const progressFill = document.getElementById('progressFill');
+        const progressPercentage = document.getElementById('progressPercentage');
+        const dataAvaliacao = document.getElementById('dataAvaliacao');
+        const localAvaliacao = document.getElementById('localAvaliacao');
+        const localCustom = document.getElementById('localCustom');
+        
+        // Elementos do sistema de abas
+        const tabsContainer = document.getElementById('tabs');
+        const tabFormulario = document.getElementById('tabFormulario');
+        const tabChecklists = document.getElementById('tabChecklists');
+        const tabContentFormulario = document.getElementById('formulario');
+        const tabContentChecklists = document.getElementById('checklists');
+        
+        // Elementos para listagem de checklists
+        const checklistsTableBody = document.getElementById('checklistsTableBody');
+        const noChecklistsMessage = document.getElementById('noChecklistsMessage');
+        const searchInput = document.getElementById('searchInput');
+        const filterDate = document.getElementById('filterDate');
+        const filterStatus = document.getElementById('filterStatus');
+        const btnRefresh = document.getElementById('btnRefresh');
+        const pagination = document.getElementById('pagination');
+        const prevPage = document.getElementById('prevPage');
+        const nextPage = document.getElementById('nextPage');
+        const pageInfo = document.getElementById('pageInfo');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const confirmationMessage = document.getElementById('confirmationMessage');
+        const btnCancelDelete = document.getElementById('btnCancelDelete');
+        const btnConfirmDelete = document.getElementById('btnConfirmDelete');
+        const btnSalvarChecklist = document.getElementById('btnSalvarChecklist');
+        
+        // Elementos para marca e modelo da moto
+        const marcaMotoInput = document.getElementById('marcaMoto');
+        const modeloMotoInput = document.getElementById('modeloMoto');
+        
+        // Configurar data atual como padrão
+        const today = new Date().toISOString().split('T')[0];
+        dataAvaliacao.value = today;
+        
+        // Configurar local padrão
+        localAvaliacao.value = "Aparecida de Goiânia - GO";
+        
+        // Variáveis para armazenar dados
+        let fotosBase64 = [];
+        let pdfDoc = null;
+        let pdfFileName = '';
+        
+        // Variáveis para gerenciamento de checklists
+        let checklists = JSON.parse(localStorage.getItem('2mMotosChecklists')) || [];
+        let currentPage = 1;
+        const itemsPerPage = 10;
+        let checklistToDelete = null;
+        
+        // Campos obrigatórios
+        const camposObrigatorios = [
+            'placa', 'km', 'dataAvaliacao', 'nomeCliente'
+        ];
+        
+        // Configuração BaseRow
+        const BASE_ROW_API_KEY = 'qKIgfLN57iiG7V25oEFAfFkNe95DyhQ1'; // INSIRA SUA API KEY AQUI
+        const BASE_ROW_TABLE_ID = '804179'; // INSIRA SEU TABLE ID AQUI
+        
+        // ============================================
+        // EVENT LISTENERS PRINCIPAIS
+        // ============================================
+        
+        document.addEventListener('DOMContentLoaded', function() {
+            // Upload de fotos
+            uploadArea.addEventListener('click', () => fileInput.click());
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'var(--accent-cyan)';
+                uploadArea.style.background = 'rgba(0, 247, 255, 0.1)';
+            });
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.borderColor = 'rgba(0, 247, 255, 0.3)';
+                uploadArea.style.background = 'rgba(10, 10, 18, 0.5)';
+            });
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.borderColor = 'rgba(0, 247, 255, 0.3)';
+                uploadArea.style.background = 'rgba(10, 10, 18, 0.5)';
+                
+                if (e.dataTransfer.files.length) {
+                    handleFiles(e.dataTransfer.files);
+                }
+            });
+            
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length) {
+                    handleFiles(e.target.files);
+                }
+            });
+            
+            // Botões principais
+            btnLimpar.addEventListener('click', limparFormulario);
+            btnGerarPDF.addEventListener('click', gerarPDF);
+            btnVisualizarPDF.addEventListener('click', visualizarPDF);
+            btnSalvarPDF.addEventListener('click', salvarPDF);
+            btnSalvarChecklist.addEventListener('click', salvarChecklist);
+            
+            // Botões do modal
+            btnImprimirPDF.addEventListener('click', imprimirPDF);
+            btnSalvarModalPDF.addEventListener('click', salvarPDFModal);
+            btnImprimirFloating.addEventListener('click', imprimirPDF);
+            btnSalvarFloating.addEventListener('click', salvarPDFModal);
+            
+            closeModal.addEventListener('click', () => {
+                pdfModal.style.display = 'none';
+                pdfModal.querySelector('.modal-content').classList.remove('active');
+            });
+            
+            // Fechar modal ao clicar fora
+            window.addEventListener('click', (e) => {
+                if (e.target === pdfModal) {
+                    pdfModal.style.display = 'none';
+                    pdfModal.querySelector('.modal-content').classList.remove('active');
+                }
+                if (e.target === confirmationModal) {
+                    fecharModalConfirmacao();
+                }
+            });
+            
+            // Inicializar máscara da placa
+            const placaInput = document.getElementById('placa');
+            placaInput.addEventListener('input', function(e) {
+                let value = this.value.toUpperCase().replace(/[^A-Z0-9]/g, '');
+                
+                // Formatar placa no padrão brasileiro
+                if (value.length > 3) {
+                    value = value.substring(0, 3) + '-' + value.substring(3);
+                }
+                
+                this.value = value.substring(0, 8);
+            });
+            
+            // Configurar campo de cidade personalizada
+            if (localCustom) {
+                localAvaliacao.addEventListener('change', function() {
+                    if (this.value === 'Outra cidade') {
+                        localCustom.style.display = 'block';
+                        localCustom.required = true;
+                    } else {
+                        localCustom.style.display = 'none';
+                        localCustom.required = false;
+                    }
+                });
+                
+                localCustom.addEventListener('input', function() {
+                    if (this.value.trim() !== '') {
+                        localAvaliacao.value = 'Outra cidade';
+                    }
+                });
+            }
+            
+            // Atualizar progresso quando campos mudam
+            document.querySelectorAll('input, select, textarea').forEach(element => {
+                element.addEventListener('change', atualizarProgresso);
+                element.addEventListener('input', atualizarProgresso);
+            });
+            
+            // Inicializar progresso
+            atualizarProgresso();
+            
+            // Adicionar tooltip informativo para campos
+            adicionarTooltips();
+            
+            // ============================================
+            // EVENT LISTENERS PARA CHECKLISTS
+            // ============================================
+            
+            // Carregar checklists salvos
+            carregarChecklists();
+            
+            // Configurar eventos de filtro e busca
+            searchInput.addEventListener('input', filtrarChecklists);
+            filterDate.addEventListener('change', filtrarChecklists);
+            filterStatus.addEventListener('change', filtrarChecklists);
+            btnRefresh.addEventListener('click', carregarChecklists);
+            
+            // Configurar paginação
+            prevPage.addEventListener('click', () => mudarPagina(-1));
+            nextPage.addEventListener('click', () => mudarPagina(1));
+            
+            // Configurar modal de confirmação
+            btnCancelDelete.addEventListener('click', fecharModalConfirmacao);
+            btnConfirmDelete.addEventListener('click', confirmarExclusao);
+        });
+        
+        // ============================================
+        // FUNÇÕES DO SISTEMA DE ABAS
+        // ============================================
+        
+        function openTab(tabName) {
+            // Esconder todos os conteúdos
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Remover active de todas as tabs
+            document.querySelectorAll('.tab').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            
+            // Mostrar o conteúdo da tab selecionada
+            document.getElementById(tabName).classList.add('active');
+            
+            // Ativar a tab clicada
+            if (tabName === 'formulario') {
+                tabFormulario.classList.add('active');
+                tabsContainer.classList.remove('tab2-active');
+            } else if (tabName === 'checklists') {
+                tabChecklists.classList.add('active');
+                tabsContainer.classList.add('tab2-active');
+                carregarChecklists();
+            }
+        }
+        
+        // ============================================
+        // FUNÇÕES PRINCIPAIS DO FORMULÁRIO
+        // ============================================
+        
+        function adicionarTooltips() {
+            const tooltips = {
+                'placa': 'Formato: ABC-1D23 (com ou sem hífen)',
+                'km': 'Apenas números. Ex: 15000',
+                'troca_oleo': 'Data da última troca ou quilometragem',
+                'observacao': 'Informe detalhes importantes sobre o estado da moto',
+                'localAvaliacao': 'Cidade e Estado onde a avaliação foi realizada',
+                'nomeCliente': 'Nome completo do cliente/proprietário',
+                'marcaMoto': 'Marca da motocicleta (ex: Honda, Yamaha)',
+                'modeloMoto': 'Modelo da motocicleta (ex: CB 500, Fazer 250)'
+            };
+            
+            Object.keys(tooltips).forEach(id => {
+                const element = document.getElementById(id);
+                if (element) {
+                    element.title = tooltips[id];
+                }
+            });
+        }
+        
+        function handleFiles(files) {
+            const filesArray = Array.from(files).slice(0, 10 - fotosBase64.length);
+            
+            filesArray.forEach(file => {
+                if (!file.type.match('image.*')) {
+                    mostrarNotificacao('Por favor, selecione apenas imagens.', 'error');
+                    return;
+                }
+                
+                if (file.size > 5 * 1024 * 1024) {
+                    mostrarNotificacao(`Arquivo ${file.name} excede 5MB.`, 'error');
+                    return;
+                }
+                
+                if (fotosBase64.length >= 10) {
+                    mostrarNotificacao('Você pode adicionar no máximo 10 fotos.', 'warning');
+                    return;
+                }
+                
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    const base64String = e.target.result.split(',')[1];
+                    fotosBase64.push({
+                        nome: file.name,
+                        type: file.type,
+                        base64: base64String
+                    });
+                    
+                    // Adicionar preview
+                    const previewItem = document.createElement('div');
+                    previewItem.className = 'preview-item';
+                    previewItem.innerHTML = `
+                        <img src="${e.target.result}" class="preview-img" alt="Preview">
+                        <button class="remove-preview" onclick="removerFoto('${file.name}')">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    `;
+                    previewContainer.appendChild(previewItem);
+                };
+                
+                reader.readAsDataURL(file);
+            });
+            
+            fileInput.value = '';
+            atualizarProgresso();
+        }
+        
+        function removerFoto(nomeArquivo) {
+            fotosBase64 = fotosBase64.filter(foto => foto.nome !== nomeArquivo);
+            atualizarPreviews();
+            atualizarProgresso();
+        }
+        
+        function atualizarPreviews() {
+            previewContainer.innerHTML = '';
+            
+            fotosBase64.forEach(foto => {
+                const previewItem = document.createElement('div');
+                previewItem.className = 'preview-item';
+                previewItem.innerHTML = `
+                    <img src="data:${foto.type};base64,${foto.base64}" class="preview-img" alt="Preview">
+                    <button class="remove-preview" onclick="removerFoto('${foto.nome}')">
+                        <i class="fas fa-times"></i>
+                    </button>
+                `;
+                previewContainer.appendChild(previewItem);
+            });
+        }
+        
+        function validarFormulario() {
+            const erros = [];
+            validationList.innerHTML = '';
+            
+            // Validar campos obrigatórios
+            camposObrigatorios.forEach(campoId => {
+                const campo = document.getElementById(campoId);
+                const valor = campo.value.trim();
+                
+                if (!valor) {
+                    const label = campo.previousElementSibling ? 
+                        campo.previousElementSibling.innerText : 
+                        campoId.replace(/([A-Z])/g, ' $1').trim();
+                    
+                    erros.push(`Campo "${label}" é obrigatório`);
+                    campo.classList.add('error');
+                } else {
+                    campo.classList.remove('error');
+                }
+            });
+            
+            // Validar placa
+            const placa = document.getElementById('placa').value.replace('-', '');
+            if (placa && placa.length !== 7) {
+                erros.push('A placa deve ter 7 caracteres (ex: ABC1D23)');
+                document.getElementById('placa').classList.add('error');
+            }
+            
+            // Validar KM
+            const km = document.getElementById('km').value;
+            if (km && (km < 0 || km > 1000000)) {
+                erros.push('Quilometragem inválida (deve ser entre 0 e 1.000.000)');
+                document.getElementById('km').classList.add('error');
+            }
+            
+            if (erros.length > 0) {
+                validationSummary.style.display = 'block';
+                erros.forEach(erro => {
+                    const li = document.createElement('li');
+                    li.textContent = erro;
+                    validationList.appendChild(li);
+                });
+                
+                validationSummary.scrollIntoView({ behavior: 'smooth' });
+                mostrarNotificacao('Formulário contém erros. Corrija antes de gerar PDF.', 'warning');
+                return false;
+            } else {
+                validationSummary.style.display = 'none';
+                return true;
+            }
+        }
+        
+        function limparFormulario() {
+            if (!confirm('Tem certeza que deseja limpar todo o formulário? Todos os dados serão perdidos.')) {
+                return;
+            }
+            
+            document.querySelectorAll('input, select, textarea').forEach(element => {
+                if (element.type !== 'button' && element.id !== 'fileInput') {
+                    element.value = '';
+                    element.classList.remove('error');
+                }
+            });
+            
+            dataAvaliacao.value = today;
+            localAvaliacao.value = "Aparecida de Goiânia - GO";
+            if (localCustom) {
+                localCustom.style.display = 'none';
+                localCustom.value = '';
+            }
+            
+            fotosBase64 = [];
+            previewContainer.innerHTML = '';
+            
+            btnVisualizarPDF.disabled = true;
+            btnSalvarPDF.disabled = true;
+            btnSalvarChecklist.disabled = true;
+            
+            spinner.style.display = 'none';
+            successMessage.style.display = 'none';
+            validationSummary.style.display = 'none';
+            
+            atualizarProgresso();
+            
+            mostrarNotificacao('Formulário limpo com sucesso!', 'success');
+        }
+        
+        function coletarDados() {
+            const placa = document.getElementById('placa').value;
+            const dataAvaliacao = document.getElementById('dataAvaliacao').value;
+            const nomeCliente = document.getElementById('nomeCliente').value;
+            const marcaMoto = document.getElementById('marcaMoto').value;
+            const modeloMoto = document.getElementById('modeloMoto').value;
+            
+            // Obter local da avaliação
+            let local = document.getElementById('localAvaliacao').value;
+            const localCustomValue = document.getElementById('localCustom') ? 
+                document.getElementById('localCustom').value : '';
+            
+            if (local === 'Outra cidade' && localCustomValue.trim() !== '') {
+                local = localCustomValue;
+            }
+            
+            if (!local || local === '') {
+                local = "Não informado";
+            }
+            
+            // Formatar data para exibição
+            const dataFormatada = formatarDataParaExibicao(dataAvaliacao);
+            
+            return {
+                placa: placa,
+                nomeCliente: nomeCliente,
+                marca_moto: marcaMoto,
+                modelo_moto: modeloMoto,
+                km_atual: document.getElementById('km').value,
+                data_avaliacao: dataFormatada,
+                local_avaliacao: local,
+                manual: document.getElementById('manual').value,
+                chave_reserva: document.getElementById('chave_reserva').value,
+                leilao: document.getElementById('leilao').value,
+                rastreador: document.getElementById('rastreador').value,
+                troca_oleo: document.getElementById('troca_oleo').value,
+                detalhe_painel: document.getElementById('detalhe_painel').value,
+                roda_dianteira: document.getElementById('roda_dianteira').value,
+                roda_traseira: document.getElementById('roda_traseira').value,
+                pneu_dianteiro: document.getElementById('pneu_dianteiro').value,
+                pneu_traseiro: document.getElementById('pneu_traseiro').value,
+                vazamento_motor: document.getElementById('vazamento_motor').value,
+                vazamento_bengala: document.getElementById('vazamento_bengala').value,
+                pastilha_diant: document.getElementById('pastilha_diant').value,
+                pastilha_tras: document.getElementById('pastilha_tras').value,
+                pintura: document.getElementById('pintura').value,
+                retrovisores: document.getElementById('retrovisores').value,
+                manetes: document.getElementById('manetes').value,
+                setas: document.getElementById('setas').value,
+                bateria: document.getElementById('bateria').value,
+                relacao: document.getElementById('relacao').value,
+                farol: document.getElementById('farol').value,
+                buzina: document.getElementById('buzina').value,
+                func_setas: document.getElementById('func_setas').value,
+                luz_freio: document.getElementById('luz_freio').value,
+                luz_alta_baixa: document.getElementById('luz_alta_baixa').value,
+                iluminador: document.getElementById('iluminador').value,
+                observacao: document.getElementById('observacao').value,
+                fotos: fotosBase64,
+                data_geracao: new Date().toLocaleDateString('pt-BR'),
+                hora_geracao: new Date().toLocaleTimeString('pt-BR'),
+                data_completa: new Date().toLocaleDateString('pt-BR', {
+                    weekday: 'long',
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                })
+            };
+        }
+        
+        async function gerarPDF() {
+            if (!validarFormulario()) {
+                return;
+            }
+            
+            btnGerarPDF.disabled = true;
+            spinner.style.display = 'block';
+            successMessage.style.display = 'none';
+            
+            try {
+                const dados = coletarDados();
+                
+                const placaFormatada = dados.placa.replace('-', '');
+                pdfFileName = `Checklist_2M_Motos_${placaFormatada}_${new Date().toISOString().slice(0,10)}.pdf`;
+                
+                await criarConteudoPDF(dados);
+                
+                spinner.style.display = 'none';
+                successMessage.style.display = 'block';
+                
+                btnVisualizarPDF.disabled = false;
+                btnSalvarPDF.disabled = false;
+                btnGerarPDF.disabled = false;
+                btnSalvarChecklist.disabled = false;
+                
+                successMessage.scrollIntoView({ behavior: 'smooth' });
+                
+                mostrarNotificacao('PDF gerado com sucesso!', 'success');
+                
+            } catch (error) {
+                console.error('Erro ao gerar PDF:', error);
+                mostrarNotificacao('Erro ao gerar o PDF: ' + error.message, 'error');
+                spinner.style.display = 'none';
+                btnGerarPDF.disabled = false;
+            }
+        }
+        
+        async function criarConteudoPDF(dados) {
+    const { jsPDF } = window.jspdf;
+    pdfDoc = new jsPDF('p', 'mm', 'a4');
+    
+    const margin = 15;
+    const pageWidth = pdfDoc.internal.pageSize.getWidth();
+    const pageHeight = pdfDoc.internal.pageSize.getHeight();
+    const contentWidth = pageWidth - (2 * margin);
+    
+    // Obter marca e modelo do formulário
+    const marcaMoto = dados.marca_moto || 'Não informada';
+    const modeloMoto = dados.modelo_moto || 'Não informado';
+    
+    // Carregar logo uma única vez
+    let logoBase64 = null;
+    try {
+        logoBase64 = await fetchLogo();
+    } catch (error) {
+        console.warn('Não foi possível carregar a logo:', error);
+    }
+    
+    // Variável para controlar se já temos cabeçalho na página
+    let paginaAtual = 1;
+    
+    // Função para criar cabeçalho com numeração
+    const criarCabecalho = (yStart, isFirstPage = false) => {
+        let yPos = yStart;
+        
+        // Logo à esquerda (apenas na primeira página)
+        if (isFirstPage && logoBase64) {
+            try {
+                pdfDoc.addImage(logoBase64, 'PNG', margin, yPos, 30, 12);
+            } catch (error) {
+                console.warn('Erro ao adicionar logo:', error);
+            }
+        }
+        
+        // Título centralizado
+        pdfDoc.setFontSize(16);
+        pdfDoc.setTextColor(255, 0, 51);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('CHECKLIST DE AVALIAÇÃO', pageWidth / 2, yPos + 8, { align: 'center' });
+        
+        // Sub-título
+        pdfDoc.setFontSize(10);
+        pdfDoc.setTextColor(0, 0, 0);
+        pdfDoc.setFont('helvetica', 'normal');
+        pdfDoc.text('SISTEMA 2M MOTOS - AVALIAÇÃO PROFISSIONAL', pageWidth / 2, yPos + 14, { align: 'center' });
+        
+        // Informações do veículo à direita
+        pdfDoc.setFontSize(11);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text(`${marcaMoto} ${modeloMoto}`, pageWidth - margin, yPos + 8, { align: 'right' });
+        pdfDoc.setFontSize(9);
+        pdfDoc.setFont('helvetica', 'normal');
+        pdfDoc.text(`Placa: ${dados.placa || 'Não informada'}`, pageWidth - margin, yPos + 14, { align: 'right' });
+        
+        // Numeração da página no cabeçalho
+        pdfDoc.setFontSize(8);
+        pdfDoc.setTextColor(100, 100, 100);
+        pdfDoc.text(`Página ${paginaAtual} - ${dados.placa}`, pageWidth / 2, yPos + 22, { align: 'center' });
+        
+        yPos += 30;
+        
+        // Linha divisória
+        pdfDoc.setDrawColor(255, 0, 51);
+        pdfDoc.setLineWidth(0.5);
+        pdfDoc.line(margin, yPos, pageWidth - margin, yPos);
+        yPos += 8;
+        
+        return yPos;
+    };
+    
+    try {
+        // ============================================
+        // PRIMEIRA PÁGINA - CABEÇALHO COMPLETO
+        // ============================================
+        let yPos = criarCabecalho(margin, true);
+        
+        // ============================================
+        // INFORMAÇÕES BÁSICAS - ORGANIZADO EM DUAS COLUNAS
+        // ============================================
+        
+        pdfDoc.setFontSize(12);
+        pdfDoc.setTextColor(0, 0, 0);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('1. INFORMAÇÕES BÁSICAS', margin, yPos);
+        yPos += 7;
+        
+        pdfDoc.setFontSize(9);
+        pdfDoc.setFont('helvetica', 'normal');
+        
+        // Coluna 1 (esquerda)
+        let col1Y = yPos;
+        pdfDoc.text(`• CLIENTE: ${dados.nomeCliente || 'Não informado'}`, margin, col1Y);
+        pdfDoc.text(`• DATA: ${dados.data_avaliacao || 'Não informada'}`, margin, col1Y + 5);
+        pdfDoc.text(`• KM: ${dados.km_atual || 'Não informado'}`, margin, col1Y + 10);
+        
+        // Coluna 2 (direita)
+        let col2Y = yPos;
+        const rightX = pageWidth - margin;
+        pdfDoc.text(`• LOCAL: ${dados.local_avaliacao || 'Não informado'}`, rightX, col2Y, { align: 'right' });
+        pdfDoc.text(`• MARCA: ${marcaMoto}`, rightX, col2Y + 5, { align: 'right' });
+        pdfDoc.text(`• MODELO: ${modeloMoto}`, rightX, col2Y + 10, { align: 'right' });
+        
+        yPos = Math.max(col1Y, col2Y) + 17;
+        
+        // ============================================
+        // DOCUMENTAÇÃO E ACESSÓRIOS - ORGANIZADO EM DUAS COLUNAS
+        // ============================================
+        
+        if (yPos > pageHeight - 40) {
+            pdfDoc.addPage();
+            paginaAtual++;
+            yPos = criarCabecalho(margin, false);
+        }
+        
+        pdfDoc.setFontSize(12);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('2. DOCUMENTAÇÃO E ACESSÓRIOS', margin, yPos);
+        yPos += 7;
+        
+        pdfDoc.setFontSize(9);
+        pdfDoc.setFont('helvetica', 'normal');
+        
+        const docItems = [
+            `Manual: ${dados.manual || 'Não informado'}`,
+            `Chave Reserva: ${dados.chave_reserva || 'Não informado'}`,
+            `Leilão: ${dados.leilao || 'Não informado'}`,
+            `Rastreador: ${dados.rastreador || 'Não informado'}`,
+            `Troca Óleo: ${dados.troca_oleo || 'Não informado'}`
+        ];
+        
+        // Organizar em duas colunas
+        col1Y = yPos;
+        col2Y = yPos;
+        const midX = margin + (contentWidth / 2);
+        
+        docItems.forEach((item, index) => {
+            if (index < 3) {
+                pdfDoc.text(`• ${item}`, margin, col1Y);
+                col1Y += 5;
+            } else {
+                pdfDoc.text(`• ${item}`, midX + 5, col2Y);
+                col2Y += 5;
+            }
+        });
+        
+        yPos = Math.max(col1Y, col2Y) + 10;
+        
+        // ============================================
+        // CONDIÇÕES DA MOTOCICLETA - ORGANIZADO EM TRÊS COLUNAS
+        // ============================================
+        
+        if (yPos > pageHeight - 60) {
+            pdfDoc.addPage();
+            paginaAtual++;
+            yPos = criarCabecalho(margin, false);
+        }
+        
+        pdfDoc.setFontSize(12);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('3. CONDIÇÕES DA MOTOCICLETA', margin, yPos);
+        yPos += 7;
+        
+        pdfDoc.setFontSize(9);
+        pdfDoc.setFont('helvetica', 'normal');
+        
+        const condicoes = [
+            { label: 'Painel', value: dados.detalhe_painel },
+            { label: 'Roda Diant.', value: dados.roda_dianteira },
+            { label: 'Roda Tras.', value: dados.roda_traseira },
+            { label: 'Pneu Diant.', value: dados.pneu_dianteiro },
+            { label: 'Pneu Tras.', value: dados.pneu_traseiro },
+            { label: 'Vaz. Motor', value: dados.vazamento_motor },
+            { label: 'Vaz. Bengala', value: dados.vazamento_bengala },
+            { label: 'Past. Diant.', value: dados.pastilha_diant },
+            { label: 'Past. Tras.', value: dados.pastilha_tras },
+            { label: 'Pintura', value: dados.pintura },
+            { label: 'Retrovisores', value: dados.retrovisores },
+            { label: 'Manetes', value: dados.manetes },
+            { label: 'Setas', value: dados.setas },
+            { label: 'Bateria', value: dados.bateria },
+            { label: 'Relação', value: dados.relacao }
+        ];
+        
+        // Organizar em três colunas com controle correto
+        const colWidth = contentWidth / 3;
+        let currentCol = 0;
+        let currentY = yPos;
+        const itemsPerCol = Math.ceil(condicoes.length / 3);
+        
+        for (let i = 0; i < condicoes.length; i++) {
+            if (currentY > pageHeight - 20) {
+                pdfDoc.addPage();
+                paginaAtual++;
+                currentY = criarCabecalho(margin, false) + 10;
+                currentCol = 0;
+            }
+            
+            const item = condicoes[i];
+            const xPos = margin + (currentCol * colWidth);
+            const displayValue = item.value || 'Não informado';
+            
+            pdfDoc.text(`• ${item.label}: ${displayValue}`, xPos, currentY);
+            
+            // Mover para próxima coluna após preencher a atual
+            if ((i + 1) % itemsPerCol === 0 && i < condicoes.length - 1) {
+                currentCol++;
+                currentY = yPos;
+            } else {
+                currentY += 5;
+            }
+        }
+        
+        yPos = currentY + 10;
+        
+        // ============================================
+        // TESTE ELÉTRICA - ORGANIZADO EM DUAS COLUNAS
+        // ============================================
+        
+        if (yPos > pageHeight - 40) {
+            pdfDoc.addPage();
+            paginaAtual++;
+            yPos = criarCabecalho(margin, false);
+        }
+        
+        pdfDoc.setFontSize(12);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('4. TESTE DE ELÉTRICA', margin, yPos);
+        yPos += 7;
+        
+        pdfDoc.setFontSize(9);
+        pdfDoc.setFont('helvetica', 'normal');
+        
+        const testeEletrica = [
+            { label: 'Farol', value: dados.farol },
+            { label: 'Buzina', value: dados.buzina },
+            { label: 'Setas', value: dados.func_setas },
+            { label: 'Luz Freio', value: dados.luz_freio },
+            { label: 'Luz Alta/Baixa', value: dados.luz_alta_baixa },
+            { label: 'Iluminador', value: dados.iluminador }
+        ];
+        
+        // Organizar em duas colunas
+        col1Y = yPos;
+        col2Y = yPos;
+        
+        testeEletrica.forEach((item, index) => {
+            const displayValue = item.value || 'Não informado';
+            if (index % 2 === 0) {
+                pdfDoc.text(`• ${item.label}: ${displayValue}`, margin, col1Y);
+                col1Y += 5;
+            } else {
+                pdfDoc.text(`• ${item.label}: ${displayValue}`, midX + 5, col2Y);
+                col2Y += 5;
+            }
+        });
+        
+        yPos = Math.max(col1Y, col2Y) + 10;
+        
+        // ============================================
+        // OBSERVAÇÕES
+        // ============================================
+        
+        if (yPos > pageHeight - 50) {
+            pdfDoc.addPage();
+            paginaAtual++;
+            yPos = criarCabecalho(margin, false);
+        }
+        
+        if (dados.observacao) {
+            pdfDoc.setFontSize(12);
+            pdfDoc.setFont('helvetica', 'bold');
+            pdfDoc.text('5. OBSERVAÇÕES', margin, yPos);
+            yPos += 7;
+            
+            pdfDoc.setFontSize(9);
+            pdfDoc.setFont('helvetica', 'normal');
+            
+            const observacoes = pdfDoc.splitTextToSize(dados.observacao, contentWidth);
+            observacoes.forEach(line => {
+                if (yPos > pageHeight - 20) {
+                    pdfDoc.addPage();
+                    paginaAtual++;
+                    yPos = criarCabecalho(margin, false) + 10;
+                }
+                pdfDoc.text(`• ${line}`, margin, yPos);
+                yPos += 5;
+            });
+            
+            yPos += 5;
+        }
+        
+        // ============================================
+        // TERMO DE RESPONSABILIDADE (NOVA PÁGINA)
+        // ============================================
+        
+        pdfDoc.addPage();
+        paginaAtual++;
+        yPos = margin;
+        
+        // Cabeçalho simplificado para termo (sem logo)
+        pdfDoc.setFontSize(14);
+        pdfDoc.setTextColor(255, 0, 51);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('TERMO DE RESPONSABILIDADE', pageWidth / 2, yPos, { align: 'center' });
+        
+        pdfDoc.setFontSize(8);
+        pdfDoc.setTextColor(100, 100, 100);
+        pdfDoc.text(`Página ${paginaAtual} - ${dados.placa}`, pageWidth / 2, yPos + 8, { align: 'center' });
+        
+        yPos += 20;
+        
+        pdfDoc.setDrawColor(255, 0, 51);
+        pdfDoc.setLineWidth(0.5);
+        pdfDoc.line(margin, yPos, pageWidth - margin, yPos);
+        yPos += 10;
+        
+        pdfDoc.setFontSize(10);
+        pdfDoc.setTextColor(0, 0, 0);
+        pdfDoc.setFont('helvetica', 'normal');
+        
+        const termoTexto = `Eu, abaixo assinado, declaro ter realizado a avaliação completa da motocicleta de placa ${dados.placa} (${marcaMoto} ${modeloMoto}) na data de ${dados.data_avaliacao}, no local de ${dados.local_avaliacao}, e confirmo que todas as informações contidas neste checklist são verídicas e correspondem ao estado real do veículo no momento da avaliação.`;
+        
+        const termoLinhas = pdfDoc.splitTextToSize(termoTexto, contentWidth);
+        termoLinhas.forEach(line => {
+            pdfDoc.text(line, margin, yPos);
+            yPos += 6;
+        });
+        
+        yPos += 15;
+        
+        // Assinatura do Avaliador
+        pdfDoc.setFontSize(11);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('ASSINATURA DO AVALIADOR', margin, yPos);
+        yPos += 8;
+        
+        pdfDoc.setFontSize(10);
+        pdfDoc.setFont('helvetica', 'normal');
+        pdfDoc.text('Nome: _________________________________________', margin, yPos);
+        yPos += 7;
+        pdfDoc.text(`Data: ${dados.data_avaliacao}`, margin, yPos);
+        pdfDoc.text(`Local: ${dados.local_avaliacao}`, margin + 80, yPos);
+        yPos += 15;
+        
+        // Assinatura do Cliente
+        pdfDoc.setFontSize(11);
+        pdfDoc.setFont('helvetica', 'bold');
+        pdfDoc.text('ASSINATURA DO CLIENTE/PROPRIETÁRIO', margin, yPos);
+        yPos += 8;
+        
+        pdfDoc.setFontSize(10);
+        pdfDoc.setFont('helvetica', 'normal');
+        pdfDoc.text('Nome: _________________________________________', margin, yPos);
+        yPos += 7;
+        pdfDoc.text('CPF/CNPJ: _______________________________', margin, yPos);
+        yPos += 7;
+        pdfDoc.text(`Data: ${dados.data_avaliacao}`, margin, yPos);
+        pdfDoc.text(`Local: ${dados.local_avaliacao}`, margin + 80, yPos);
+        yPos += 20;
+        
+        // Declaração do Cliente
+        const declaracaoTexto = "Declaro que recebi cópia deste checklist e que todas as informações foram apresentadas e explicadas pelo avaliador. Concordo com as condições descritas no documento.";
+        
+        pdfDoc.setFontSize(9);
+        pdfDoc.setFont('helvetica', 'italic');
+        const declaracaoLinhas = pdfDoc.splitTextToSize(declaracaoTexto, contentWidth - 20);
+        declaracaoLinhas.forEach(line => {
+            pdfDoc.text(line, margin + 10, yPos);
+            yPos += 6;
+        });
+        
+        yPos += 15;
+        
+        // Linhas para assinatura
+        pdfDoc.setFontSize(10);
+        pdfDoc.setFont('helvetica', 'normal');
+        
+        // Linha do Avaliador
+        pdfDoc.text('________________________________', margin + 30, yPos);
+        pdfDoc.setFontSize(9);
+        pdfDoc.text('Avaliador', margin + 55, yPos + 8, { align: 'center' });
+        
+        // Linha do Cliente
+        pdfDoc.setFontSize(10);
+        pdfDoc.text('________________________________', pageWidth - margin - 85, yPos);
+        pdfDoc.setFontSize(9);
+        pdfDoc.text('Cliente/Proprietário', pageWidth - margin - 60, yPos + 8, { align: 'center' });
+        
+        yPos += 25;
+        
+        // Rodapé
+        pdfDoc.setFontSize(8);
+        pdfDoc.setTextColor(100, 100, 100);
+        pdfDoc.text(`Documento gerado em: ${dados.data_geracao} às ${dados.hora_geracao}`, pageWidth / 2, pageHeight - 15, { align: 'center' });
+        pdfDoc.text('Sistema 2M Motos Digital - Checklist v3.2 • Termo de Responsabilidade', pageWidth / 2, pageHeight - 8, { align: 'center' });
+        
+        // Criar visualização HTML para o modal
+        criarVisualizacaoHTML(dados, marcaMoto, modeloMoto);
+        
+    } catch (error) {
+        console.error('Erro ao criar conteúdo do PDF:', error);
+        throw error;
+    }
+}
+        
+        async function fetchLogo() {
+            try {
+                const response = await fetch('https://i.ibb.co/jPy9b9fZ/logo2.png');
+                const blob = await response.blob();
+                return new Promise((resolve) => {
+                    const reader = new FileReader();
+                    reader.onloadend = () => resolve(reader.result);
+                    reader.readAsDataURL(blob);
+                });
+            } catch (error) {
+                console.warn('Não foi possível carregar a logo, usando fallback:', error);
+                return null;
+            }
+        }
+        
+        function criarVisualizacaoHTML(dados, marcaMoto, modeloMoto) {
+            pdfContainer.innerHTML = '';
+            
+            const html = `
+                <div class="pdf-header">
+                    <img src="https://i.ibb.co/jPy9b9fZ/logo2.png" class="pdf-logo" alt="2M Motos Logo">
+                    <div style="color: #333; font-size: 18px; font-weight: bold; margin-bottom: 5px;">
+                        ${marcaMoto} ${modeloMoto}
+                    </div>
+                    <div class="pdf-title">CHECKLIST DE AVALIAÇÃO DE MOTOCICLETA</div>
+                    <div class="pdf-subtitle">2M MOTOS - SISTEMA PROFISSIONAL DE AVALIAÇÃO</div>
+                    <div style="margin-top: 8px; color: #666; font-size: 8px;">
+                        Documento gerado em: ${dados.data_geracao} às ${dados.hora_geracao}
+                    </div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">INFORMAÇÕES BÁSICAS</div>
+                    <div class="pdf-grid">
+                        <div class="pdf-item">
+                            <div class="pdf-label">CLIENTE</div>
+                            <div class="pdf-value">${dados.nomeCliente || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">PLACA</div>
+                            <div class="pdf-value">${dados.placa || 'Não informada'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">MARCA</div>
+                            <div class="pdf-value">${marcaMoto}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">MODELO</div>
+                            <div class="pdf-value">${modeloMoto}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">KM ATUAL</div>
+                            <div class="pdf-value">${dados.km_atual || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">DATA DA AVALIAÇÃO</div>
+                            <div class="pdf-value">${dados.data_avaliacao || 'Não informada'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">LOCAL DA AVALIAÇÃO</div>
+                            <div class="pdf-value">${dados.local_avaliacao}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">DOCUMENTAÇÃO E ACESSÓRIOS</div>
+                    <div class="pdf-grid">
+                        <div class="pdf-item">
+                            <div class="pdf-label">MANUAL</div>
+                            <div class="pdf-value">${dados.manual || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">CHAVE RESERVA</div>
+                            <div class="pdf-value">${dados.chave_reserva || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">PASSAGEM POR LEILÃO</div>
+                            <div class="pdf-value">${dados.leilao || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">RASTREADOR</div>
+                            <div class="pdf-value">${dados.rastreador || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">ÚLTIMA TROCA DE ÓLEO</div>
+                            <div class="pdf-value">${dados.troca_oleo || 'Não informado'}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">CONDIÇÕES DA MOTOCICLETA</div>
+                    <div class="pdf-grid">
+                        <div class="pdf-item">
+                            <div class="pdf-label">DETALHE NO PAINEL</div>
+                            <div class="pdf-value">${dados.detalhe_painel || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">RODA DIANTEIRA</div>
+                            <div class="pdf-value">${dados.roda_dianteira || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">RODA TRASEIRA</div>
+                            <div class="pdf-value">${dados.roda_traseira || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">PNEU DIANTEIRO</div>
+                            <div class="pdf-value">${dados.pneu_dianteiro || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">PNEU TRASEIRO</div>
+                            <div class="pdf-value">${dados.pneu_traseiro || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">VAZAMENTO MOTOR</div>
+                            <div class="pdf-value">${dados.vazamento_motor || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">VAZAMENTO BENGALA</div>
+                            <div class="pdf-value">${dados.vazamento_bengala || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">PASTILHA DIANTEIRA</div>
+                            <div class="pdf-value">${dados.pastilha_diant || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">PASTILHA TRASEIRA</div>
+                            <div class="pdf-value">${dados.pastilha_tras || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">PINTURA GERAL</div>
+                            <div class="pdf-value">${dados.pintura || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">RETROVISORES</div>
+                            <div class="pdf-value">${dados.retrovisores || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">MANETES</div>
+                            <div class="pdf-value">${dados.manetes || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">SETAS</div>
+                            <div class="pdf-value">${dados.setas || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">BATERIA</div>
+                            <div class="pdf-value">${dados.bateria || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">RELAÇÃO / TRANSMISSÃO</div>
+                            <div class="pdf-value">${dados.relacao || 'Não informado'}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="pdf-section">
+                    <div class="pdf-section-title">TESTE DE ELÉTRICA</div>
+                    <div class="pdf-grid">
+                        <div class="pdf-item">
+                            <div class="pdf-label">FAROL</div>
+                            <div class="pdf-value">${dados.farol || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">BUZINA</div>
+                            <div class="pdf-value">${dados.buzina || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">FUNCIONAMENTO DAS SETAS</div>
+                            <div class="pdf-value">${dados.func_setas || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">LUZ DE FREIO</div>
+                            <div class="pdf-value">${dados.luz_freio || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">LUZ ALTA E BAIXA</div>
+                            <div class="pdf-value">${dados.luz_alta_baixa || 'Não informado'}</div>
+                        </div>
+                        <div class="pdf-item">
+                            <div class="pdf-label">ILUMINADOR DE PLACA</div>
+                            <div class="pdf-value">${dados.iluminador || 'Não informado'}</div>
+                        </div>
+                    </div>
+                </div>
+                
+                ${dados.observacao ? `
+                <div class="pdf-section">
+                    <div class="pdf-section-title">OBSERVAÇÕES</div>
+                    <div class="pdf-obs">
+                        ${dados.observacao}
+                    </div>
+                </div>
+                ` : ''}
+                
+                <div class="pdf-termo">
+                    <div class="termo-title">TERMO DE RESPONSABILIDADE</div>
+                    
+                    <div class="termo-text">
+                        Eu, abaixo assinado, declaro ter realizado a avaliação completa da motocicleta de placa <strong>${dados.placa}</strong> (${marcaMoto} ${modeloMoto}) na data de <strong>${dados.data_avaliacao}</strong>, no local de <strong>${dados.local_avaliacao}</strong>, e confirmo que todas as informações contidas neste checklist são verídicas e correspondem ao estado real do veículo no momento da avaliação.
+                    </div>
+                    
+                    <div class="termo-assinatura">
+                        <div class="assinatura-box">
+                            <div class="assinatura-title">ASSINATURA DO AVALIADOR</div>
+                            <div class="assinatura-line"></div>
+                            <div class="assinatura-info">
+                                <span>Nome: _________________________________________</span>
+                            </div>
+                            <div class="assinatura-info">
+                                <span>Data: ${dados.data_avaliacao}</span>
+                                <span>Local: ${dados.local_avaliacao}</span>
+                            </div>
+                        </div>
+                        
+                        <div class="assinatura-box">
+                            <div class="assinatura-title">ASSINATURA DO CLIENTE/PROPRIETÁRIO</div>
+                            <div class="assinatura-line"></div>
+                            <div class="assinatura-info">
+                                <span>Nome: _________________________________________</span>
+                            </div>
+                            <div class="assinatura-info">
+                                <span>CPF/CNPJ: _______________________________</span>
+                            </div>
+                            <div class="assinatura-info">
+                                <span>Data: ${dados.data_avaliacao}</span>
+                                <span>Local: ${dados.local_avaliacao}</span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="termo-declaracao">
+                        Declaro que recebi cópia deste checklist e que todas as informações foram apresentadas e explicadas pelo avaliador. Concordo com as condições descritas no documento.
+                    </div>
+                </div>
+                
+                <div class="pdf-footer">
+                    <div class="pdf-generated">
+                        Documento gerado digitalmente pelo Sistema 2M Motos<br>
+                        Emitido em: ${dados.data_completa} às ${dados.hora_geracao}<br>
+                        <strong>Documento contém Termo de Responsabilidade</strong>
+                    </div>
+                    <div style="margin-top: 20px; font-size: 10px; color: #999;">
+                        Página 1 de 1 • ${dados.placa} • ${marcaMoto} ${modeloMoto}
+                    </div>
+                </div>
+            `;
+            
+            pdfContainer.innerHTML = html;
+        }
+        
+        function visualizarPDF() {
+            if (!pdfDoc) {
+                mostrarNotificacao('Gere o PDF primeiro antes de visualizar.', 'warning');
+                return;
+            }
+            
+            pdfModal.style.display = 'block';
+            
+            setTimeout(() => {
+                pdfModal.querySelector('.modal-content').classList.add('active');
+            }, 10);
+        }
+        
+        function salvarPDF() {
+            if (!pdfDoc) {
+                mostrarNotificacao('Gere o PDF primeiro antes de salvar.', 'warning');
+                return;
+            }
+            
+            pdfDoc.save(pdfFileName);
+            
+            mostrarNotificacao(`PDF salvo como: ${pdfFileName}`, 'success');
+        }
+        
+        function salvarPDFModal() {
+            salvarPDF();
+        }
+        
+        function imprimirPDF() {
+            if (!pdfDoc) {
+                mostrarNotificacao('Gere o PDF primeiro antes de imprimir.', 'warning');
+                return;
+            }
+            
+            const printWindow = window.open('', '_blank');
+            printWindow.document.write(`
+                <!DOCTYPE html>
+                <html>
+                <head>
+                    <title>Impressão - Checklist 2M Motos</title>
+                    <style>
+                        body {
+                            font-family: Arial, sans-serif;
+                            margin: 20px;
+                            color: #333;
+                        }
+                        .print-header {
+                            text-align: center;
+                            margin-bottom: 30px;
+                            border-bottom: 3px solid #ff0033;
+                            padding-bottom: 20px;
+                        }
+                        .print-logo {
+                            height: 80px;
+                            margin-bottom: 15px;
+                        }
+                        .print-title {
+                            color: #ff0033;
+                            font-size: 24px;
+                            font-weight: bold;
+                            margin-bottom: 10px;
+                        }
+                        .print-section {
+                            margin-bottom: 25px;
+                            page-break-inside: avoid;
+                        }
+                        .print-section-title {
+                            background: #f0f0f0;
+                            padding: 10px 15px;
+                            border-left: 5px solid #ff0033;
+                            font-weight: bold;
+                            margin-bottom: 15px;
+                            font-size: 18px;
+                        }
+                        .print-grid {
+                            display: grid;
+                            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+                            gap: 15px;
+                        }
+                        .print-item {
+                            margin-bottom: 10px;
+                            padding-bottom: 10px;
+                            border-bottom: 1px dashed #ddd;
+                        }
+                        .print-label {
+                            font-weight: bold;
+                            color: #555;
+                            font-size: 14px;
+                        }
+                        .print-value {
+                            color: #222;
+                            padding: 5px 0;
+                        }
+                        .print-termo {
+                            margin-top: 40px;
+                            padding: 25px;
+                            background: #f9f9f9;
+                            border: 2px solid #ddd;
+                            border-radius: 8px;
+                        }
+                        .termo-title {
+                            font-size: 18px;
+                            font-weight: bold;
+                            color: #333;
+                            text-align: center;
+                            margin-bottom: 20px;
+                            padding-bottom: 10px;
+                            border-bottom: 2px solid #ff0033;
+                        }
+                        .termo-text {
+                            font-size: 14px;
+                            line-height: 1.6;
+                            margin-bottom: 25px;
+                            text-align: justify;
+                        }
+                        .assinatura-box {
+                            margin-bottom: 20px;
+                            padding: 15px;
+                            background: white;
+                            border: 1px solid #ccc;
+                            border-radius: 6px;
+                        }
+                        .assinatura-title {
+                            font-weight: bold;
+                            margin-bottom: 10px;
+                            font-size: 14px;
+                        }
+                        .assinatura-line {
+                            border-bottom: 1px solid #333;
+                            margin-bottom: 8px;
+                            padding-bottom: 20px;
+                            min-height: 25px;
+                        }
+                        .assinatura-info {
+                            display: flex;
+                            justify-content: space-between;
+                            font-size: 12px;
+                            color: #666;
+                        }
+                        .termo-declaracao {
+                            margin-top: 20px;
+                            padding: 15px;
+                            background: #f0f0f0;
+                            border-left: 4px solid #00a8ff;
+                            border-radius: 4px;
+                            font-size: 13px;
+                            line-height: 1.5;
+                            font-style: italic;
+                        }
+                        .page-number {
+                            text-align: center;
+                            font-size: 10px;
+                            color: #999;
+                            margin-top: 20px;
+                        }
+                        @media print {
+                            body {
+                                margin: 0;
+                                padding: 0;
+                            }
+                            .no-print {
+                                display: none !important;
+                            }
+                        }
+                    </style>
+                </head>
+                <body>
+                    <div class="print-header">
+                        <img src="https://i.ibb.co/jPy9b9fZ/logo2.png" class="print-logo" alt="2M Motos Logo">
+                        <div class="print-title">CHECKLIST DE AVALIAÇÃO DE MOTOCICLETA</div>
+                        <div>2M MOTOS - SISTEMA PROFISSIONAL DE AVALIAÇÃO</div>
+                        <div style="margin-top: 10px; color: #666; font-size: 12px;">
+                            Documento gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
+                        </div>
+                    </div>
+                    
+                    <div id="print-content">
+                        ${pdfContainer.innerHTML}
+                    </div>
+                    
+                    <div class="page-number">
+                        Página 1 de 1 • Documento impresso em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
+                    </div>
+                    
+                    <div style="text-align: center; margin-top: 50px; padding-top: 30px; border-top: 2px solid #eee; color: #666; font-size: 12px;">
+                        <p>Sistema 2M Motos Digital - Checklist v3.2 • Termo de Responsabilidade</p>
+                    </div>
+                    
+                    <script>
+                        window.onload = function() {
+                            setTimeout(function() {
+                                window.print();
+                                setTimeout(function() {
+                                    window.close();
+                                }, 1000);
+                            }, 500);
+                        };
+                    <\/script>
+                </body>
+                </html>
+            `);
+            
+            printWindow.document.close();
+            
+            mostrarNotificacao('Preparando documento para impressão...', 'info');
+        }
+        
+        function mostrarNotificacao(mensagem, tipo = 'info') {
+            const notificacao = document.createElement('div');
+            notificacao.className = `notification ${tipo}`;
+            
+            let icone = 'info-circle';
+            switch(tipo) {
+                case 'success': icone = 'check-circle'; break;
+                case 'error': icone = 'exclamation-circle'; break;
+                case 'warning': icone = 'exclamation-triangle'; break;
+            }
+            
+            notificacao.innerHTML = `
+                <div style="display: flex; align-items: center; gap: 12px;">
+                    <i class="fas fa-${icone}" style="font-size: 20px;"></i>
+                    <span style="flex: 1;">${mensagem}</span>
+                </div>
+            `;
+            
+            document.body.appendChild(notificacao);
+            
+            setTimeout(() => {
+                notificacao.classList.add('show');
+            }, 10);
+            
+            setTimeout(() => {
+                notificacao.classList.remove('show');
+                setTimeout(() => {
+                    if (notificacao.parentNode) {
+                        notificacao.parentNode.removeChild(notificacao);
+                    }
+                }, 400);
+            }, 5000);
+        }
+        
+        function atualizarProgresso() {
+            const todosCampos = document.querySelectorAll('input, select, textarea');
+            const camposPreenchidos = Array.from(todosCampos).filter(campo => {
+                if (campo.type === 'button' || campo.id === 'fileInput') return false;
+                
+                if (campo.type === 'checkbox') return campo.checked;
+                if (campo.type === 'radio') return campo.checked;
+                
+                return campo.value.trim() !== '';
+            });
+            
+            const camposValidos = Array.from(todosCampos).filter(campo => {
+                return campo.type !== 'button' && 
+                       campo.id !== 'fileInput' &&
+                       !campo.classList.contains('ignore-progress');
+            }).length;
+            
+            const progresso = Math.round((camposPreenchidos.length / camposValidos) * 100);
+            
+            progressFill.style.width = `${progresso}%`;
+            progressPercentage.textContent = `${progresso}%`;
+            
+            if (progresso === 100) {
+                progressPercentage.style.color = 'var(--accent-green)';
+            } else if (progresso >= 70) {
+                progressPercentage.style.color = 'var(--accent-yellow)';
+            } else {
+                progressPercentage.style.color = 'var(--primary-red)';
+            }
+        }
+        
+        // ============================================
+        // FUNÇÕES AUXILIARES PARA DATAS - CORRIGIDAS
+        // ============================================
+        
+        function formatarDataParaExibicao(dataString) {
+            if (!dataString) return 'Não informada';
+            
+            try {
+                // Tenta converter de string ISO (YYYY-MM-DD)
+                if (typeof dataString === 'string' && dataString.includes('-')) {
+                    const partes = dataString.split('-');
+                    if (partes.length === 3) {
+                        const data = new Date(`${partes[0]}-${partes[1]}-${partes[2]}`);
+                        if (!isNaN(data.getTime())) {
+                            const dia = String(data.getDate()).padStart(2, '0');
+                            const mes = String(data.getMonth() + 1).padStart(2, '0');
+                            const ano = data.getFullYear();
+                            return `${dia}/${mes}/${ano}`;
+                        }
+                    }
+                }
+                
+                // Tenta converter de Date object
+                const data = new Date(dataString);
+                if (!isNaN(data.getTime())) {
+                    const dia = String(data.getDate()).padStart(2, '0');
+                    const mes = String(data.getMonth() + 1).padStart(2, '0');
+                    const ano = data.getFullYear();
+                    return `${dia}/${mes}/${ano}`;
+                }
+                
+                // Se já estiver no formato brasileiro, retorna como está
+                if (typeof dataString === 'string' && dataString.includes('/')) {
+                    return dataString;
+                }
+                
+                return 'Data inválida';
+                
+            } catch (error) {
+                console.error('Erro ao formatar data para exibição:', error);
+                return 'Data inválida';
+            }
+        }
+        
+        function formatarDataParaSalvar(dataString) {
+            if (!dataString) return new Date().toISOString().split('T')[0];
+            
+            try {
+                // Se for string no formato brasileiro (DD/MM/YYYY)
+                if (typeof dataString === 'string' && dataString.includes('/')) {
+                    const partes = dataString.split('/');
+                    if (partes.length === 3) {
+                        const dataObj = new Date(`${partes[2]}-${partes[1]}-${partes[0]}`);
+                        if (!isNaN(dataObj.getTime())) {
+                            return dataObj.toISOString().split('T')[0];
+                        }
+                    }
+                }
+                
+                // Tenta converter normalmente
+                const dataObj = new Date(dataString);
+                if (!isNaN(dataObj.getTime())) {
+                    return dataObj.toISOString().split('T')[0];
+                }
+                
+                // Fallback para data atual
+                return new Date().toISOString().split('T')[0];
+                
+            } catch (error) {
+                console.error('Erro ao formatar data para salvar:', error);
+                return new Date().toISOString().split('T')[0];
+            }
+        }
+        
+        function formatarDataParaLista(dataString) {
+            if (!dataString || dataString === 'Não informada') return 'Não informada';
+            
+            try {
+                // Se já estiver no formato brasileiro
+                if (typeof dataString === 'string' && dataString.includes('/') && dataString.length === 10) {
+                    const partes = dataString.split('/');
+                    if (partes.length === 3 && partes[0].length === 2 && partes[1].length === 2 && partes[2].length === 4) {
+                        return dataString;
+                    }
+                }
+                
+                // Tenta converter de formato ISO (YYYY-MM-DD)
+                if (typeof dataString === 'string' && dataString.includes('-')) {
+                    const partes = dataString.split('-');
+                    if (partes.length === 3) {
+                        const dataObj = new Date(`${partes[0]}-${partes[1]}-${partes[2]}`);
+                        if (!isNaN(dataObj.getTime())) {
+                            const dia = String(dataObj.getDate()).padStart(2, '0');
+                            const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+                            const ano = dataObj.getFullYear();
+                            return `${dia}/${mes}/${ano}`;
+                        }
+                    }
+                }
+                
+                // Tenta converter qualquer string de data
+                const dataObj = new Date(dataString);
+                if (!isNaN(dataObj.getTime())) {
+                    const dia = String(dataObj.getDate()).padStart(2, '0');
+                    const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
+                    const ano = dataObj.getFullYear();
+                    return `${dia}/${mes}/${ano}`;
+                }
+                
+                return 'Não informada';
+                
+            } catch (error) {
+                console.error('Erro ao formatar data para lista:', error, dataString);
+                return 'Não informada';
+            }
+        }
+        
+        // ============================================
+        // SISTEMA DE GERENCIAMENTO DE CHECKLISTS SALVOS - ATUALIZADO
+        // ============================================
+        
+        function carregarChecklists() {
+            try {
+                checklists = JSON.parse(localStorage.getItem('2mMotosChecklists')) || [];
+                
+                // Ordenar por data de criação (mais recente primeiro)
+                checklists.sort((a, b) => {
+                    const dateA = new Date(a.dataCriacao || a.data_geracao || 0);
+                    const dateB = new Date(b.dataCriacao || b.data_geracao || 0);
+                    return dateB - dateA;
+                });
+                
+                let checklistsFiltrados = aplicarFiltros(checklists);
+                
+                atualizarTabelaChecklists(checklistsFiltrados);
+                
+                if (checklistsFiltrados.length > 0) {
+                    mostrarNotificacao(`Carregados ${checklistsFiltrados.length} checklists`, 'success');
+                }
+                
+            } catch (error) {
+                console.error('Erro ao carregar checklists:', error);
+                mostrarNotificacao('Erro ao carregar checklists', 'error');
+            }
+        }
+        
+        function aplicarFiltros(checklistsArray) {
+            let resultado = [...checklistsArray];
+            
+            const termoBusca = searchInput.value.toLowerCase().trim();
+            if (termoBusca) {
+                resultado = resultado.filter(checklist => 
+                    (checklist.placa && checklist.placa.toLowerCase().includes(termoBusca)) ||
+                    (checklist.nomeCliente && checklist.nomeCliente.toLowerCase().includes(termoBusca)) ||
+                    (checklist.local_avaliacao && checklist.local_avaliacao.toLowerCase().includes(termoBusca)) ||
+                    (checklist.marca_moto && checklist.marca_moto.toLowerCase().includes(termoBusca)) ||
+                    (checklist.modelo_moto && checklist.modelo_moto.toLowerCase().includes(termoBusca))
+                );
+            }
+            
+            const filtroData = filterDate.value;
+            if (filtroData) {
+                const hoje = new Date();
+                resultado = resultado.filter(checklist => {
+                    // Tenta obter a data da avaliação
+                    let dataChecklist;
+                    
+                    if (checklist.dataAvaliacao) {
+                        dataChecklist = new Date(checklist.dataAvaliacao);
+                        if (isNaN(dataChecklist.getTime())) {
+                            // Se não for válida, tenta converter do formato brasileiro
+                            if (typeof checklist.dataAvaliacao === 'string' && checklist.dataAvaliacao.includes('/')) {
+                                const partes = checklist.dataAvaliacao.split('/');
+                                if (partes.length === 3) {
+                                    dataChecklist = new Date(`${partes[2]}-${partes[1]}-${partes[0]}`);
+                                }
+                            }
+                            if (isNaN(dataChecklist.getTime())) {
+                                // Se ainda não for válida, usa a data de criação
+                                dataChecklist = new Date(checklist.dataCriacao || checklist.data_geracao);
+                            }
+                        }
+                    } else {
+                        dataChecklist = new Date(checklist.dataCriacao || checklist.data_geracao);
+                    }
+                    
+                    if (isNaN(dataChecklist.getTime())) {
+                        return false;
+                    }
+                    
+                    switch(filtroData) {
+                        case 'today':
+                            return dataChecklist.toDateString() === hoje.toDateString();
+                        case 'week':
+                            const umaSemanaAtras = new Date(hoje.getTime() - 7 * 24 * 60 * 60 * 1000);
+                            return dataChecklist >= umaSemanaAtras;
+                        case 'month':
+                            return dataChecklist.getMonth() === hoje.getMonth() && 
+                                   dataChecklist.getFullYear() === hoje.getFullYear();
+                        case 'year':
+                            return dataChecklist.getFullYear() === hoje.getFullYear();
+                        default:
+                            return true;
+                    }
+                });
+            }
+            
+            const filtroStatus = filterStatus.value;
+            if (filtroStatus) {
+                resultado = resultado.filter(checklist => {
+                    if (filtroStatus === 'completed') {
+                        return checklist.status === 'completed' || !checklist.status;
+                    } else if (filtroStatus === 'pending') {
+                        return checklist.status === 'pending';
+                    }
+                    return true;
+                });
+            }
+            
+            return resultado;
+        }
+        
+        function atualizarTabelaChecklists(checklistsArray) {
+            checklistsTableBody.innerHTML = '';
+            
+            if (checklistsArray.length === 0) {
+                noChecklistsMessage.style.display = 'block';
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            noChecklistsMessage.style.display = 'none';
+            
+            const totalPages = Math.ceil(checklistsArray.length / itemsPerPage);
+            const startIndex = (currentPage - 1) * itemsPerPage;
+            const endIndex = Math.min(startIndex + itemsPerPage, checklistsArray.length);
+            const checklistsPagina = checklistsArray.slice(startIndex, endIndex);
+            
+            checklistsPagina.forEach((checklist, index) => {
+                const row = document.createElement('tr');
+                row.className = 'checklist-row';
+                row.style.animationDelay = `${index * 0.05}s`;
+                
+                // Usar a função corrigida para formatar datas
+                const dataFormatada = formatarDataParaLista(checklist.data_avaliacao || checklist.dataAvaliacao);
+                const dataCriacaoFormatada = formatarDataParaLista(checklist.dataCriacao || checklist.data_geracao);
+                
+                row.innerHTML = `
+                    <td>
+                        <div class="checklist-info">
+                            <span class="checklist-placa">${checklist.placa || 'N/I'}</span>
+                            <span class="checklist-date">Criado em: ${dataCriacaoFormatada}</span>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="checklist-info">
+                            <span class="checklist-name">${checklist.nomeCliente || 'Não informado'}</span>
+                            ${checklist.marca_moto || checklist.modelo_moto ? `
+                                <span class="checklist-date">
+                                    ${checklist.marca_moto ? checklist.marca_moto + ' ' : ''}
+                                    ${checklist.modelo_moto || ''}
+                                </span>
+                            ` : ''}
+                            <span class="checklist-date">KM: ${checklist.km_atual || 'N/I'}</span>
+                        </div>
+                    </td>
+                    <td>${dataFormatada}</td>
+                    <td>${checklist.local_avaliacao || 'Não informado'}</td>
+                    <td>
+                        <span class="checklist-status ${(checklist.status || 'completed') === 'completed' ? 'status-completed' : 'status-pending'}">
+                            ${(checklist.status || 'completed') === 'completed' ? 'Concluído' : 'Pendente'}
+                        </span>
+                    </td>
+                    <td>
+                        <div class="checklist-actions">
+                            <button class="btn-action btn-view" onclick="visualizarChecklist('${checklist.id}')" title="Visualizar PDF">
+                                <i class="fas fa-eye"></i>
+                            </button>
+                            <button class="btn-action btn-download" onclick="downloadChecklist('${checklist.id}')" title="Download PDF">
+                                <i class="fas fa-download"></i>
+                            </button>
+                            <button class="btn-action btn-delete" onclick="solicitarExclusao('${checklist.id}')" title="Excluir checklist">
+                                <i class="fas fa-trash"></i>
+                            </button>
+                        </div>
+                    </td>
+                `;
+                
+                checklistsTableBody.appendChild(row);
+            });
+            
+            atualizarControlesPaginacao(checklistsArray.length, totalPages);
+        }
+        
+        function atualizarControlesPaginacao(totalItens, totalPaginas) {
+            if (totalPaginas <= 1) {
+                pagination.style.display = 'none';
+                return;
+            }
+            
+            pagination.style.display = 'flex';
+            pageInfo.textContent = `Página ${currentPage} de ${totalPaginas} (${totalItens} checklists)`;
+            
+            prevPage.disabled = currentPage === 1;
+            prevPage.style.opacity = currentPage === 1 ? '0.5' : '1';
+            prevPage.style.cursor = currentPage === 1 ? 'not-allowed' : 'pointer';
+            
+            nextPage.disabled = currentPage === totalPaginas;
+            nextPage.style.opacity = currentPage === totalPaginas ? '0.5' : '1';
+            nextPage.style.cursor = currentPage === totalPaginas ? 'not-allowed' : 'pointer';
+        }
+        
+        function mudarPagina(direcao) {
+            const checklistsFiltrados = aplicarFiltros(checklists);
+            const totalPages = Math.ceil(checklistsFiltrados.length / itemsPerPage);
+            
+            currentPage += direcao;
+            
+            if (currentPage < 1) currentPage = 1;
+            if (currentPage > totalPages) currentPage = totalPages;
+            
+            atualizarTabelaChecklists(checklistsFiltrados);
+        }
+        
+        function filtrarChecklists() {
+            currentPage = 1;
+            const checklistsFiltrados = aplicarFiltros(checklists);
+            atualizarTabelaChecklists(checklistsFiltrados);
+        }
+        
+        function salvarChecklist() {
+            if (!validarFormulario()) {
+                mostrarNotificacao('Preencha todos os campos obrigatórios antes de salvar o checklist', 'warning');
+                return;
+            }
+            
+            try {
+                const dados = coletarDados();
+                
+                // Garantir que a data seja salva no formato correto
+                const dataAvaliacaoFormatada = formatarDataParaExibicao(document.getElementById('dataAvaliacao').value);
+                
+                const checklist = {
+                    id: generateId(),
+                    ...dados,
+                    dataAvaliacao: dataAvaliacaoFormatada, // Salvar no formato brasileiro
+                    dataCriacao: new Date().toISOString(),
+                    status: 'completed',
+                    fotos: dados.fotos || []
+                };
+                
+                checklists.unshift(checklist);
+                
+                localStorage.setItem('2mMotosChecklists', JSON.stringify(checklists));
+                
+                // Integração com BaseRow
+                salvarNoBaseRow(checklist);
+                
+                // Abrir a aba de checklists salvos
+                openTab('checklists');
+                
+                mostrarNotificacao(`Checklist salvo com sucesso! Placa: ${dados.placa}`, 'success');
+                
+                btnSalvarPDF.disabled = false;
+                
+            } catch (error) {
+                console.error('Erro ao salvar checklist:', error);
+                mostrarNotificacao('Erro ao salvar checklist: ' + error.message, 'error');
+            }
+        }
+        
+        // Função para salvar no BaseRow
+        async function salvarNoBaseRow(checklist) {
+            try {
+                // Verifica se as credenciais do BaseRow foram configuradas
+                if (!BASE_ROW_API_KEY || !BASE_ROW_TABLE_ID) {
+                    console.warn('Credenciais do BaseRow não configuradas. Pulando integração.');
+                    return;
+                }
+                
+                const url = `https://api.baserow.io/api/database/rows/table/${BASE_ROW_TABLE_ID}/?user_field_names=true`;
+                
+                const dadosParaBaseRow = {
+                    "placa": checklist.placa || '',
+                    "nome_cliente": checklist.nomeCliente || '',
+                    "marca_moto": checklist.marca_moto || '',
+                    "modelo_moto": checklist.modelo_moto || '',
+                    "km_atual": checklist.km_atual || '',
+                    "data_avaliacao": checklist.dataAvaliacao || checklist.data_avaliacao || '',
+                    "local_avaliacao": checklist.local_avaliacao || '',
+                    "status": checklist.status || 'completed',
+                    "data_criacao": new Date().toISOString(),
+                    "observacoes": checklist.observacao || ''
+                };
+                
+                const response = await fetch(url, {
+                    method: 'POST',
+                    headers: {
+                        'Authorization': `Token ${BASE_ROW_API_KEY}`,
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify(dadosParaBaseRow)
+                });
+                
+                if (response.ok) {
+                    console.log('Dados salvos no BaseRow com sucesso!');
+                } else {
+                    console.error('Erro ao salvar no BaseRow:', await response.text());
+                }
+                
+            } catch (error) {
+                console.error('Erro na integração com BaseRow:', error);
+                // Não mostrar erro para o usuário, apenas logar
+            }
+        }
+        
+        function visualizarChecklist(id) {
+            const checklist = checklists.find(c => c.id === id);
+            if (!checklist) {
+                mostrarNotificacao('Checklist não encontrado', 'error');
+                return;
+            }
+            
+            preencherFormularioComChecklist(checklist);
+            
+            // Mudar para a aba de formulário
+            openTab('formulario');
+            
+            setTimeout(() => {
+                gerarPDF();
+                setTimeout(() => {
+                    visualizarPDF();
+                }, 1000);
+            }, 500);
+            
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+        
+        function preencherFormularioComChecklist(checklist) {
+            document.getElementById('placa').value = checklist.placa || '';
+            document.getElementById('nomeCliente').value = checklist.nomeCliente || '';
+            document.getElementById('km').value = checklist.km_atual || '';
+            
+            // Preencher marca e modelo
+            document.getElementById('marcaMoto').value = checklist.marca_moto || '';
+            document.getElementById('modeloMoto').value = checklist.modelo_moto || '';
+            
+            // CORREÇÃO: Lidar melhor com datas
+            let dataFormatada = '';
+            if (checklist.dataAvaliacao) {
+                // Se já estiver no formato brasileiro (DD/MM/YYYY)
+                if (typeof checklist.dataAvaliacao === 'string' && checklist.dataAvaliacao.includes('/')) {
+                    const partes = checklist.dataAvaliacao.split('/');
+                    if (partes.length === 3) {
+                        // Converter para formato ISO (YYYY-MM-DD) para o input date
+                        dataFormatada = `${partes[2]}-${partes[1]}-${partes[0]}`;
+                    } else {
+                        dataFormatada = checklist.dataAvaliacao;
+                    }
+                } else {
+                    // Tentar converter de string ISO ou Date
+                    try {
+                        const dataObj = new Date(checklist.dataAvaliacao);
+                        if (!isNaN(dataObj.getTime())) {
+                            dataFormatada = dataObj.toISOString().split('T')[0];
+                        } else {
+                            dataFormatada = '';
+                        }
+                    } catch (error) {
+                        console.error('Erro ao processar data:', error);
+                        dataFormatada = '';
+                    }
+                }
+            }
+            
+            document.getElementById('dataAvaliacao').value = dataFormatada || '';
+            
+            if (checklist.local_avaliacao) {
+                const localSelect = document.getElementById('localAvaliacao');
+                const localCustom = document.getElementById('localCustom');
+                
+                const localOptions = Array.from(localSelect.options).map(opt => opt.value);
+                if (localOptions.includes(checklist.local_avaliacao)) {
+                    localSelect.value = checklist.local_avaliacao;
+                    if (localCustom) localCustom.style.display = 'none';
+                } else {
+                    localSelect.value = 'Outra cidade';
+                    if (localCustom) {
+                        localCustom.style.display = 'block';
+                        localCustom.value = checklist.local_avaliacao;
+                    }
+                }
+            }
+            
+            const campos = [
+                'manual', 'chave_reserva', 'leilao', 'rastreador', 'troca_oleo',
+                'detalhe_painel', 'roda_dianteira', 'roda_traseira', 'pneu_dianteiro',
+                'pneu_traseiro', 'vazamento_motor', 'vazamento_bengala', 'pastilha_diant',
+                'pastilha_tras', 'pintura', 'retrovisores', 'manetes', 'setas', 'bateria',
+                'relacao', 'farol', 'buzina', 'func_setas', 'luz_freio', 'luz_alta_baixa',
+                'iluminador', 'observacao'
+            ];
+            
+            campos.forEach(campo => {
+                const element = document.getElementById(campo);
+                if (element && checklist[campo]) {
+                    element.value = checklist[campo];
+                }
+            });
+            
+            if (checklist.fotos && checklist.fotos.length > 0) {
+                fotosBase64 = checklist.fotos;
+                atualizarPreviews();
+            }
+            
+            atualizarProgresso();
+        }
+        
+        function downloadChecklist(id) {
+            const checklist = checklists.find(c => c.id === id);
+            if (!checklist) {
+                mostrarNotificacao('Checklist não encontrado', 'error');
+                return;
+            }
+            
+            preencherFormularioComChecklist(checklist);
+            
+            setTimeout(() => {
+                gerarPDF();
+                setTimeout(() => {
+                    salvarPDF();
+                }, 1000);
+            }, 500);
+        }
+        
+        function solicitarExclusao(id) {
+            const checklist = checklists.find(c => c.id === id);
+            if (!checklist) {
+                mostrarNotificacao('Checklist não encontrado', 'error');
+                return;
+            }
+            
+            checklistToDelete = id;
+            confirmationMessage.innerHTML = `
+                Tem certeza que deseja excluir o checklist da placa 
+                <strong>${checklist.placa}</strong> do cliente 
+                <strong>${checklist.nomeCliente || 'Não informado'}</strong>?<br><br>
+                Esta ação não pode ser desfeita.
+            `;
+            
+            confirmationModal.style.display = 'flex';
+            setTimeout(() => {
+                confirmationModal.querySelector('.confirmation-content').classList.add('active');
+            }, 10);
+        }
+        
+        function confirmarExclusao() {
+            if (!checklistToDelete) return;
+            
+            try {
+                checklists = checklists.filter(c => c.id !== checklistToDelete);
+                
+                localStorage.setItem('2mMotosChecklists', JSON.stringify(checklists));
+                
+                carregarChecklists();
+                
+                mostrarNotificacao('Checklist excluído com sucesso!', 'success');
+                
+            } catch (error) {
+                console.error('Erro ao excluir checklist:', error);
+                mostrarNotificacao('Erro ao excluir checklist', 'error');
+            }
+            
+            fecharModalConfirmacao();
+        }
+        
+        function fecharModalConfirmacao() {
+            confirmationModal.querySelector('.confirmation-content').classList.remove('active');
+            setTimeout(() => {
+                confirmationModal.style.display = 'none';
+                checklistToDelete = null;
+            }, 300);
+        }
+        
+        function generateId() {
+            return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+    </script>
+</body>
+</html>
