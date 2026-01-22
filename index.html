@@ -3335,7 +3335,6 @@
         
         function coletarDados() {
             const placa = document.getElementById('placa').value;
-            const dataAvaliacao = document.getElementById('dataAvaliacao').value;
             const nomeCliente = document.getElementById('nomeCliente').value;
             const marcaMoto = document.getElementById('marcaMoto').value;
             const modeloMoto = document.getElementById('modeloMoto').value;
@@ -3353,8 +3352,17 @@
                 local = "Não informado";
             }
             
-            // Formatar data para exibição
-            const dataFormatada = formatarDataParaExibicao(dataAvaliacao);
+            // Capturar a data do campo de avaliação (formato ISO yyyy-mm-dd)
+            const dataAvaliacaoInput = document.getElementById('dataAvaliacao').value;
+            
+            // Converter manualmente para formato brasileiro (dd/mm/yyyy)
+            let dataAvaliacaoFormatada = 'Não informada';
+            if (dataAvaliacaoInput) {
+                // Separar ano, mês e dia da string ISO
+                const [ano, mes, dia] = dataAvaliacaoInput.split('-');
+                // Montar no formato brasileiro
+                dataAvaliacaoFormatada = `${dia}/${mes}/${ano}`;
+            }
             
             return {
                 placa: placa,
@@ -3362,7 +3370,8 @@
                 marca_moto: marcaMoto,
                 modelo_moto: modeloMoto,
                 km_atual: document.getElementById('km').value,
-                data_avaliacao: dataFormatada,
+                data_avaliacao: dataAvaliacaoFormatada, // Data formatada (dd/mm/yyyy)
+                data_avaliacao_input: dataAvaliacaoInput, // Data original (yyyy-mm-dd)
                 local_avaliacao: local,
                 manual: document.getElementById('manual').value,
                 chave_reserva: document.getElementById('chave_reserva').value,
@@ -3392,14 +3401,10 @@
                 iluminador: document.getElementById('iluminador').value,
                 observacao: document.getElementById('observacao').value,
                 fotos: fotosBase64,
-                data_geracao: new Date().toLocaleDateString('pt-BR'),
-                hora_geracao: new Date().toLocaleTimeString('pt-BR'),
-                data_completa: new Date().toLocaleDateString('pt-BR', {
-                    weekday: 'long',
-                    year: 'numeric',
-                    month: 'long',
-                    day: 'numeric'
-                })
+                // Usar a mesma data da avaliação para tudo
+                data_geracao: dataAvaliacaoFormatada,
+                hora_geracao: new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'}),
+                data_completa: dataAvaliacaoFormatada + ' - ' + new Date().toLocaleTimeString('pt-BR', {hour: '2-digit', minute: '2-digit'})
             };
         }
         
@@ -3416,7 +3421,7 @@
                 const dados = coletarDados();
                 
                 const placaFormatada = dados.placa.replace('-', '');
-                pdfFileName = `Checklist_2M_Motos_${placaFormatada}_${new Date().toISOString().slice(0,10)}.pdf`;
+                pdfFileName = `Checklist_2M_Motos_${placaFormatada}_${dados.data_avaliacao.replace(/\//g, '-')}.pdf`;
                 
                 await criarConteudoPDF(dados);
                 
@@ -3441,412 +3446,419 @@
         }
         
         async function criarConteudoPDF(dados) {
-    const { jsPDF } = window.jspdf;
-    pdfDoc = new jsPDF('p', 'mm', 'a4');
-    
-    const margin = 15;
-    const pageWidth = pdfDoc.internal.pageSize.getWidth();
-    const pageHeight = pdfDoc.internal.pageSize.getHeight();
-    const contentWidth = pageWidth - (2 * margin);
-    
-    // Obter marca e modelo do formulário
-    const marcaMoto = dados.marca_moto || 'Não informada';
-    const modeloMoto = dados.modelo_moto || 'Não informado';
-    
-    // Carregar logo uma única vez
-    let logoBase64 = null;
-    try {
-        logoBase64 = await fetchLogo();
-    } catch (error) {
-        console.warn('Não foi possível carregar a logo:', error);
-    }
-    
-    // Variável para controlar se já temos cabeçalho na página
-    let paginaAtual = 1;
-    
-    // Função para criar cabeçalho com numeração
-    const criarCabecalho = (yStart, isFirstPage = false) => {
-        let yPos = yStart;
-        
-        // Logo à esquerda (apenas na primeira página)
-        if (isFirstPage && logoBase64) {
+            const { jsPDF } = window.jspdf;
+            pdfDoc = new jsPDF('p', 'mm', 'a4');
+            
+            const margin = 15;
+            const pageWidth = pdfDoc.internal.pageSize.getWidth();
+            const pageHeight = pdfDoc.internal.pageSize.getHeight();
+            const contentWidth = pageWidth - (2 * margin);
+            
+            // Obter marca e modelo do formulário
+            const marcaMoto = dados.marca_moto || 'Não informada';
+            const modeloMoto = dados.modelo_moto || 'Não informado';
+            
+            // Usar APENAS a data da avaliação do campo do formulário
+            const dataAvaliacao = dados.data_avaliacao || 'Não informada';
+            
+            // Carregar logo uma única vez
+            let logoBase64 = null;
             try {
-                pdfDoc.addImage(logoBase64, 'PNG', margin, yPos, 30, 12);
+                logoBase64 = await fetchLogo();
             } catch (error) {
-                console.warn('Erro ao adicionar logo:', error);
-            }
-        }
-        
-        // Título centralizado
-        pdfDoc.setFontSize(16);
-        pdfDoc.setTextColor(255, 0, 51);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('CHECKLIST DE AVALIAÇÃO', pageWidth / 2, yPos + 8, { align: 'center' });
-        
-        // Sub-título
-        pdfDoc.setFontSize(10);
-        pdfDoc.setTextColor(0, 0, 0);
-        pdfDoc.setFont('helvetica', 'normal');
-        pdfDoc.text('SISTEMA 2M MOTOS - AVALIAÇÃO PROFISSIONAL', pageWidth / 2, yPos + 14, { align: 'center' });
-        
-        // Informações do veículo à direita
-        pdfDoc.setFontSize(11);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text(`${marcaMoto} ${modeloMoto}`, pageWidth - margin, yPos + 8, { align: 'right' });
-        pdfDoc.setFontSize(9);
-        pdfDoc.setFont('helvetica', 'normal');
-        pdfDoc.text(`Placa: ${dados.placa || 'Não informada'}`, pageWidth - margin, yPos + 14, { align: 'right' });
-        
-        // Numeração da página no cabeçalho
-        pdfDoc.setFontSize(8);
-        pdfDoc.setTextColor(100, 100, 100);
-        pdfDoc.text(`Página ${paginaAtual} - ${dados.placa}`, pageWidth / 2, yPos + 22, { align: 'center' });
-        
-        yPos += 30;
-        
-        // Linha divisória
-        pdfDoc.setDrawColor(255, 0, 51);
-        pdfDoc.setLineWidth(0.5);
-        pdfDoc.line(margin, yPos, pageWidth - margin, yPos);
-        yPos += 8;
-        
-        return yPos;
-    };
-    
-    try {
-        // ============================================
-        // PRIMEIRA PÁGINA - CABEÇALHO COMPLETO
-        // ============================================
-        let yPos = criarCabecalho(margin, true);
-        
-        // ============================================
-        // INFORMAÇÕES BÁSICAS - ORGANIZADO EM DUAS COLUNAS
-        // ============================================
-        
-        pdfDoc.setFontSize(12);
-        pdfDoc.setTextColor(0, 0, 0);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('1. INFORMAÇÕES BÁSICAS', margin, yPos);
-        yPos += 7;
-        
-        pdfDoc.setFontSize(9);
-        pdfDoc.setFont('helvetica', 'normal');
-        
-        // Coluna 1 (esquerda)
-        let col1Y = yPos;
-        pdfDoc.text(`• CLIENTE: ${dados.nomeCliente || 'Não informado'}`, margin, col1Y);
-        pdfDoc.text(`• DATA: ${dados.data_avaliacao || 'Não informada'}`, margin, col1Y + 5);
-        pdfDoc.text(`• KM: ${dados.km_atual || 'Não informado'}`, margin, col1Y + 10);
-        
-        // Coluna 2 (direita)
-        let col2Y = yPos;
-        const rightX = pageWidth - margin;
-        pdfDoc.text(`• LOCAL: ${dados.local_avaliacao || 'Não informado'}`, rightX, col2Y, { align: 'right' });
-        pdfDoc.text(`• MARCA: ${marcaMoto}`, rightX, col2Y + 5, { align: 'right' });
-        pdfDoc.text(`• MODELO: ${modeloMoto}`, rightX, col2Y + 10, { align: 'right' });
-        
-        yPos = Math.max(col1Y, col2Y) + 17;
-        
-        // ============================================
-        // DOCUMENTAÇÃO E ACESSÓRIOS - ORGANIZADO EM DUAS COLUNAS
-        // ============================================
-        
-        if (yPos > pageHeight - 40) {
-            pdfDoc.addPage();
-            paginaAtual++;
-            yPos = criarCabecalho(margin, false);
-        }
-        
-        pdfDoc.setFontSize(12);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('2. DOCUMENTAÇÃO E ACESSÓRIOS', margin, yPos);
-        yPos += 7;
-        
-        pdfDoc.setFontSize(9);
-        pdfDoc.setFont('helvetica', 'normal');
-        
-        const docItems = [
-            `Manual: ${dados.manual || 'Não informado'}`,
-            `Chave Reserva: ${dados.chave_reserva || 'Não informado'}`,
-            `Leilão: ${dados.leilao || 'Não informado'}`,
-            `Rastreador: ${dados.rastreador || 'Não informado'}`,
-            `Troca Óleo: ${dados.troca_oleo || 'Não informado'}`
-        ];
-        
-        // Organizar em duas colunas
-        col1Y = yPos;
-        col2Y = yPos;
-        const midX = margin + (contentWidth / 2);
-        
-        docItems.forEach((item, index) => {
-            if (index < 3) {
-                pdfDoc.text(`• ${item}`, margin, col1Y);
-                col1Y += 5;
-            } else {
-                pdfDoc.text(`• ${item}`, midX + 5, col2Y);
-                col2Y += 5;
-            }
-        });
-        
-        yPos = Math.max(col1Y, col2Y) + 10;
-        
-        // ============================================
-        // CONDIÇÕES DA MOTOCICLETA - ORGANIZADO EM TRÊS COLUNAS
-        // ============================================
-        
-        if (yPos > pageHeight - 60) {
-            pdfDoc.addPage();
-            paginaAtual++;
-            yPos = criarCabecalho(margin, false);
-        }
-        
-        pdfDoc.setFontSize(12);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('3. CONDIÇÕES DA MOTOCICLETA', margin, yPos);
-        yPos += 7;
-        
-        pdfDoc.setFontSize(9);
-        pdfDoc.setFont('helvetica', 'normal');
-        
-        const condicoes = [
-            { label: 'Painel', value: dados.detalhe_painel },
-            { label: 'Roda Diant.', value: dados.roda_dianteira },
-            { label: 'Roda Tras.', value: dados.roda_traseira },
-            { label: 'Pneu Diant.', value: dados.pneu_dianteiro },
-            { label: 'Pneu Tras.', value: dados.pneu_traseiro },
-            { label: 'Vaz. Motor', value: dados.vazamento_motor },
-            { label: 'Vaz. Bengala', value: dados.vazamento_bengala },
-            { label: 'Past. Diant.', value: dados.pastilha_diant },
-            { label: 'Past. Tras.', value: dados.pastilha_tras },
-            { label: 'Pintura', value: dados.pintura },
-            { label: 'Retrovisores', value: dados.retrovisores },
-            { label: 'Manetes', value: dados.manetes },
-            { label: 'Setas', value: dados.setas },
-            { label: 'Bateria', value: dados.bateria },
-            { label: 'Relação', value: dados.relacao }
-        ];
-        
-        // Organizar em três colunas com controle correto
-        const colWidth = contentWidth / 3;
-        let currentCol = 0;
-        let currentY = yPos;
-        const itemsPerCol = Math.ceil(condicoes.length / 3);
-        
-        for (let i = 0; i < condicoes.length; i++) {
-            if (currentY > pageHeight - 20) {
-                pdfDoc.addPage();
-                paginaAtual++;
-                currentY = criarCabecalho(margin, false) + 10;
-                currentCol = 0;
+                console.warn('Não foi possível carregar a logo:', error);
             }
             
-            const item = condicoes[i];
-            const xPos = margin + (currentCol * colWidth);
-            const displayValue = item.value || 'Não informado';
+            // Variável para controlar se já temos cabeçalho na página
+            let paginaAtual = 1;
             
-            pdfDoc.text(`• ${item.label}: ${displayValue}`, xPos, currentY);
+            // Função para criar cabeçalho com numeração
+            const criarCabecalho = (yStart, isFirstPage = false) => {
+                let yPos = yStart;
+                
+                // Logo à esquerda (apenas na primeira página)
+                if (isFirstPage && logoBase64) {
+                    try {
+                        pdfDoc.addImage(logoBase64, 'PNG', margin, yPos, 30, 12);
+                    } catch (error) {
+                        console.warn('Erro ao adicionar logo:', error);
+                    }
+                }
+                
+                // Título centralizado
+                pdfDoc.setFontSize(16);
+                pdfDoc.setTextColor(255, 0, 51);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('CHECKLIST DE AVALIAÇÃO', pageWidth / 2, yPos + 8, { align: 'center' });
+                
+                // Sub-título
+                pdfDoc.setFontSize(10);
+                pdfDoc.setTextColor(0, 0, 0);
+                pdfDoc.setFont('helvetica', 'normal');
+                pdfDoc.text('SISTEMA 2M MOTOS - AVALIAÇÃO PROFISSIONAL', pageWidth / 2, yPos + 14, { align: 'center' });
+                
+                // Informações do veículo à direita
+                pdfDoc.setFontSize(11);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text(`${marcaMoto} ${modeloMoto}`, pageWidth - margin, yPos + 8, { align: 'right' });
+                pdfDoc.setFontSize(9);
+                pdfDoc.setFont('helvetica', 'normal');
+                pdfDoc.text(`Placa: ${dados.placa || 'Não informada'}`, pageWidth - margin, yPos + 14, { align: 'right' });
+                
+                // Data da avaliação à direita (usando a mesma data da avaliação)
+                pdfDoc.text(`Data da Avaliação: ${dataAvaliacao}`, pageWidth - margin, yPos + 20, { align: 'right' });
+                
+                // Numeração da página no cabeçalho
+                pdfDoc.setFontSize(8);
+                pdfDoc.setTextColor(100, 100, 100);
+                pdfDoc.text(`Página ${paginaAtual} - ${dados.placa}`, pageWidth / 2, yPos + 22, { align: 'center' });
+                
+                yPos += 30;
+                
+                // Linha divisória
+                pdfDoc.setDrawColor(255, 0, 51);
+                pdfDoc.setLineWidth(0.5);
+                pdfDoc.line(margin, yPos, pageWidth - margin, yPos);
+                yPos += 8;
+                
+                return yPos;
+            };
             
-            // Mover para próxima coluna após preencher a atual
-            if ((i + 1) % itemsPerCol === 0 && i < condicoes.length - 1) {
-                currentCol++;
-                currentY = yPos;
-            } else {
-                currentY += 5;
-            }
-        }
-        
-        yPos = currentY + 10;
-        
-        // ============================================
-        // TESTE ELÉTRICA - ORGANIZADO EM DUAS COLUNAS
-        // ============================================
-        
-        if (yPos > pageHeight - 40) {
-            pdfDoc.addPage();
-            paginaAtual++;
-            yPos = criarCabecalho(margin, false);
-        }
-        
-        pdfDoc.setFontSize(12);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('4. TESTE DE ELÉTRICA', margin, yPos);
-        yPos += 7;
-        
-        pdfDoc.setFontSize(9);
-        pdfDoc.setFont('helvetica', 'normal');
-        
-        const testeEletrica = [
-            { label: 'Farol', value: dados.farol },
-            { label: 'Buzina', value: dados.buzina },
-            { label: 'Setas', value: dados.func_setas },
-            { label: 'Luz Freio', value: dados.luz_freio },
-            { label: 'Luz Alta/Baixa', value: dados.luz_alta_baixa },
-            { label: 'Iluminador', value: dados.iluminador }
-        ];
-        
-        // Organizar em duas colunas
-        col1Y = yPos;
-        col2Y = yPos;
-        
-        testeEletrica.forEach((item, index) => {
-            const displayValue = item.value || 'Não informado';
-            if (index % 2 === 0) {
-                pdfDoc.text(`• ${item.label}: ${displayValue}`, margin, col1Y);
-                col1Y += 5;
-            } else {
-                pdfDoc.text(`• ${item.label}: ${displayValue}`, midX + 5, col2Y);
-                col2Y += 5;
-            }
-        });
-        
-        yPos = Math.max(col1Y, col2Y) + 10;
-        
-        // ============================================
-        // OBSERVAÇÕES
-        // ============================================
-        
-        if (yPos > pageHeight - 50) {
-            pdfDoc.addPage();
-            paginaAtual++;
-            yPos = criarCabecalho(margin, false);
-        }
-        
-        if (dados.observacao) {
-            pdfDoc.setFontSize(12);
-            pdfDoc.setFont('helvetica', 'bold');
-            pdfDoc.text('5. OBSERVAÇÕES', margin, yPos);
-            yPos += 7;
-            
-            pdfDoc.setFontSize(9);
-            pdfDoc.setFont('helvetica', 'normal');
-            
-            const observacoes = pdfDoc.splitTextToSize(dados.observacao, contentWidth);
-            observacoes.forEach(line => {
-                if (yPos > pageHeight - 20) {
+            try {
+                // ============================================
+                // PRIMEIRA PÁGINA - CABEÇALHO COMPLETO
+                // ============================================
+                let yPos = criarCabecalho(margin, true);
+                
+                // ============================================
+                // INFORMAÇÕES BÁSICAS - ORGANIZADO EM DUAS COLUNAS
+                // ============================================
+                
+                pdfDoc.setFontSize(12);
+                pdfDoc.setTextColor(0, 0, 0);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('1. INFORMAÇÕES BÁSICAS', margin, yPos);
+                yPos += 7;
+                
+                pdfDoc.setFontSize(9);
+                pdfDoc.setFont('helvetica', 'normal');
+                
+                // Coluna 1 (esquerda)
+                let col1Y = yPos;
+                pdfDoc.text(`• CLIENTE: ${dados.nomeCliente || 'Não informado'}`, margin, col1Y);
+                pdfDoc.text(`• DATA DA AVALIAÇÃO: ${dataAvaliacao}`, margin, col1Y + 5); // Usa a data da avaliação
+                pdfDoc.text(`• KM: ${dados.km_atual || 'Não informado'}`, margin, col1Y + 10);
+                
+                // Coluna 2 (direita)
+                let col2Y = yPos;
+                const rightX = pageWidth - margin;
+                pdfDoc.text(`• LOCAL: ${dados.local_avaliacao || 'Não informado'}`, rightX, col2Y, { align: 'right' });
+                pdfDoc.text(`• MARCA: ${marcaMoto}`, rightX, col2Y + 5, { align: 'right' });
+                pdfDoc.text(`• MODELO: ${modeloMoto}`, rightX, col2Y + 10, { align: 'right' });
+                
+                yPos = Math.max(col1Y, col2Y) + 17;
+                
+                // ============================================
+                // DOCUMENTAÇÃO E ACESSÓRIOS - ORGANIZADO EM DUAS COLUNAS
+                // ============================================
+                
+                if (yPos > pageHeight - 40) {
                     pdfDoc.addPage();
                     paginaAtual++;
-                    yPos = criarCabecalho(margin, false) + 10;
+                    yPos = criarCabecalho(margin, false);
                 }
-                pdfDoc.text(`• ${line}`, margin, yPos);
-                yPos += 5;
-            });
-            
-            yPos += 5;
+                
+                pdfDoc.setFontSize(12);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('2. DOCUMENTAÇÃO E ACESSÓRIOS', margin, yPos);
+                yPos += 7;
+                
+                pdfDoc.setFontSize(9);
+                pdfDoc.setFont('helvetica', 'normal');
+                
+                const docItems = [
+                    `Manual: ${dados.manual || 'Não informado'}`,
+                    `Chave Reserva: ${dados.chave_reserva || 'Não informado'}`,
+                    `Leilão: ${dados.leilao || 'Não informado'}`,
+                    `Rastreador: ${dados.rastreador || 'Não informado'}`,
+                    `Troca Óleo: ${dados.troca_oleo || 'Não informado'}`
+                ];
+                
+                // Organizar em duas colunas
+                col1Y = yPos;
+                col2Y = yPos;
+                const midX = margin + (contentWidth / 2);
+                
+                docItems.forEach((item, index) => {
+                    if (index < 3) {
+                        pdfDoc.text(`• ${item}`, margin, col1Y);
+                        col1Y += 5;
+                    } else {
+                        pdfDoc.text(`• ${item}`, midX + 5, col2Y);
+                        col2Y += 5;
+                    }
+                });
+                
+                yPos = Math.max(col1Y, col2Y) + 10;
+                
+                // ============================================
+                // CONDIÇÕES DA MOTOCICLETA - ORGANIZADO EM TRÊS COLUNAS
+                // ============================================
+                
+                if (yPos > pageHeight - 60) {
+                    pdfDoc.addPage();
+                    paginaAtual++;
+                    yPos = criarCabecalho(margin, false);
+                }
+                
+                pdfDoc.setFontSize(12);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('3. CONDIÇÕES DA MOTOCICLETA', margin, yPos);
+                yPos += 7;
+                
+                pdfDoc.setFontSize(9);
+                pdfDoc.setFont('helvetica', 'normal');
+                
+                const condicoes = [
+                    { label: 'Painel', value: dados.detalhe_painel },
+                    { label: 'Roda Diant.', value: dados.roda_dianteira },
+                    { label: 'Roda Tras.', value: dados.roda_traseira },
+                    { label: 'Pneu Diant.', value: dados.pneu_dianteiro },
+                    { label: 'Pneu Tras.', value: dados.pneu_traseiro },
+                    { label: 'Vaz. Motor', value: dados.vazamento_motor },
+                    { label: 'Vaz. Bengala', value: dados.vazamento_bengala },
+                    { label: 'Past. Diant.', value: dados.pastilha_diant },
+                    { label: 'Past. Tras.', value: dados.pastilha_tras },
+                    { label: 'Pintura', value: dados.pintura },
+                    { label: 'Retrovisores', value: dados.retrovisores },
+                    { label: 'Manetes', value: dados.manetes },
+                    { label: 'Setas', value: dados.setas },
+                    { label: 'Bateria', value: dados.bateria },
+                    { label: 'Relação', value: dados.relacao }
+                ];
+                
+                // Organizar em três colunas com controle correto
+                const colWidth = contentWidth / 3;
+                let currentCol = 0;
+                let currentY = yPos;
+                const itemsPerCol = Math.ceil(condicoes.length / 3);
+                
+                for (let i = 0; i < condicoes.length; i++) {
+                    if (currentY > pageHeight - 20) {
+                        pdfDoc.addPage();
+                        paginaAtual++;
+                        currentY = criarCabecalho(margin, false) + 10;
+                        currentCol = 0;
+                    }
+                    
+                    const item = condicoes[i];
+                    const xPos = margin + (currentCol * colWidth);
+                    const displayValue = item.value || 'Não informado';
+                    
+                    pdfDoc.text(`• ${item.label}: ${displayValue}`, xPos, currentY);
+                    
+                    // Mover para próxima coluna após preencher a atual
+                    if ((i + 1) % itemsPerCol === 0 && i < condicoes.length - 1) {
+                        currentCol++;
+                        currentY = yPos;
+                    } else {
+                        currentY += 5;
+                    }
+                }
+                
+                yPos = currentY + 10;
+                
+                // ============================================
+                // TESTE ELÉTRICA - ORGANIZADO EM DUAS COLUNAS
+                // ============================================
+                
+                if (yPos > pageHeight - 40) {
+                    pdfDoc.addPage();
+                    paginaAtual++;
+                    yPos = criarCabecalho(margin, false);
+                }
+                
+                pdfDoc.setFontSize(12);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('4. TESTE DE ELÉTRICA', margin, yPos);
+                yPos += 7;
+                
+                pdfDoc.setFontSize(9);
+                pdfDoc.setFont('helvetica', 'normal');
+                
+                const testeEletrica = [
+                    { label: 'Farol', value: dados.farol },
+                    { label: 'Buzina', value: dados.buzina },
+                    { label: 'Setas', value: dados.func_setas },
+                    { label: 'Luz Freio', value: dados.luz_freio },
+                    { label: 'Luz Alta/Baixa', value: dados.luz_alta_baixa },
+                    { label: 'Iluminador', value: dados.iluminador }
+                ];
+                
+                // Organizar em duas colunas
+                col1Y = yPos;
+                col2Y = yPos;
+                
+                testeEletrica.forEach((item, index) => {
+                    const displayValue = item.value || 'Não informado';
+                    if (index % 2 === 0) {
+                        pdfDoc.text(`• ${item.label}: ${displayValue}`, margin, col1Y);
+                        col1Y += 5;
+                    } else {
+                        pdfDoc.text(`• ${item.label}: ${displayValue}`, midX + 5, col2Y);
+                        col2Y += 5;
+                    }
+                });
+                
+                yPos = Math.max(col1Y, col2Y) + 10;
+                
+                // ============================================
+                // OBSERVAÇÕES
+                // ============================================
+                
+                if (yPos > pageHeight - 50) {
+                    pdfDoc.addPage();
+                    paginaAtual++;
+                    yPos = criarCabecalho(margin, false);
+                }
+                
+                if (dados.observacao) {
+                    pdfDoc.setFontSize(12);
+                    pdfDoc.setFont('helvetica', 'bold');
+                    pdfDoc.text('5. OBSERVAÇÕES', margin, yPos);
+                    yPos += 7;
+                    
+                    pdfDoc.setFontSize(9);
+                    pdfDoc.setFont('helvetica', 'normal');
+                    
+                    const observacoes = pdfDoc.splitTextToSize(dados.observacao, contentWidth);
+                    observacoes.forEach(line => {
+                        if (yPos > pageHeight - 20) {
+                            pdfDoc.addPage();
+                            paginaAtual++;
+                            yPos = criarCabecalho(margin, false) + 10;
+                        }
+                        pdfDoc.text(`• ${line}`, margin, yPos);
+                        yPos += 5;
+                    });
+                    
+                    yPos += 5;
+                }
+                
+                // ============================================
+                // TERMO DE RESPONSABILIDADE (NOVA PÁGINA)
+                // ============================================
+                
+                pdfDoc.addPage();
+                paginaAtual++;
+                yPos = margin;
+                
+                // Cabeçalho simplificado para termo (sem logo)
+                pdfDoc.setFontSize(14);
+                pdfDoc.setTextColor(255, 0, 51);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('TERMO DE RESPONSABILIDADE', pageWidth / 2, yPos, { align: 'center' });
+                
+                pdfDoc.setFontSize(8);
+                pdfDoc.setTextColor(100, 100, 100);
+                pdfDoc.text(`Página ${paginaAtual} - ${dados.placa}`, pageWidth / 2, yPos + 8, { align: 'center' });
+                
+                yPos += 20;
+                
+                pdfDoc.setDrawColor(255, 0, 51);
+                pdfDoc.setLineWidth(0.5);
+                pdfDoc.line(margin, yPos, pageWidth - margin, yPos);
+                yPos += 10;
+                
+                pdfDoc.setFontSize(10);
+                pdfDoc.setTextColor(0, 0, 0);
+                pdfDoc.setFont('helvetica', 'normal');
+                
+                // Usar a data da avaliação no termo
+                const termoTexto = `Eu, abaixo assinado, declaro ter realizado a avaliação completa da motocicleta de placa ${dados.placa} (${marcaMoto} ${modeloMoto}) na data de ${dataAvaliacao}, no local de ${dados.local_avaliacao}, e confirmo que todas as informações contidas neste checklist são verídicas e correspondem ao estado real do veículo no momento da avaliação.`;
+                
+                const termoLinhas = pdfDoc.splitTextToSize(termoTexto, contentWidth);
+                termoLinhas.forEach(line => {
+                    pdfDoc.text(line, margin, yPos);
+                    yPos += 6;
+                });
+                
+                yPos += 15;
+                
+                // Assinatura do Avaliador
+                pdfDoc.setFontSize(11);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('ASSINATURA DO AVALIADOR', margin, yPos);
+                yPos += 8;
+                
+                pdfDoc.setFontSize(10);
+                pdfDoc.setFont('helvetica', 'normal');
+                pdfDoc.text('Nome: _________________________________________', margin, yPos);
+                yPos += 7;
+                pdfDoc.text(`Data da Avaliação: ${dataAvaliacao}`, margin, yPos); // Usa a data da avaliação
+                pdfDoc.text(`Local: ${dados.local_avaliacao}`, margin + 80, yPos);
+                yPos += 15;
+                
+                // Assinatura do Cliente
+                pdfDoc.setFontSize(11);
+                pdfDoc.setFont('helvetica', 'bold');
+                pdfDoc.text('ASSINATURA DO CLIENTE/PROPRIETÁRIO', margin, yPos);
+                yPos += 8;
+                
+                pdfDoc.setFontSize(10);
+                pdfDoc.setFont('helvetica', 'normal');
+                pdfDoc.text('Nome: _________________________________________', margin, yPos);
+                yPos += 7;
+                pdfDoc.text('CPF/CNPJ: _______________________________', margin, yPos);
+                yPos += 7;
+                pdfDoc.text(`Data da Avaliação: ${dataAvaliacao}`, margin, yPos); // Usa a data da avaliação
+                pdfDoc.text(`Local: ${dados.local_avaliacao}`, margin + 80, yPos);
+                yPos += 20;
+                
+                // Declaração do Cliente
+                const declaracaoTexto = "Declaro que recebi cópia deste checklist e que todas as informações foram apresentadas e explicadas pelo avaliador. Concordo com as condições descritas no documento.";
+                
+                pdfDoc.setFontSize(9);
+                pdfDoc.setFont('helvetica', 'italic');
+                const declaracaoLinhas = pdfDoc.splitTextToSize(declaracaoTexto, contentWidth - 20);
+                declaracaoLinhas.forEach(line => {
+                    pdfDoc.text(line, margin + 10, yPos);
+                    yPos += 6;
+                });
+                
+                yPos += 15;
+                
+                // Linhas para assinatura
+                pdfDoc.setFontSize(10);
+                pdfDoc.setFont('helvetica', 'normal');
+                
+                // Linha do Avaliador
+                pdfDoc.text('________________________________', margin + 30, yPos);
+                pdfDoc.setFontSize(9);
+                pdfDoc.text('Avaliador', margin + 55, yPos + 8, { align: 'center' });
+                
+                // Linha do Cliente
+                pdfDoc.setFontSize(10);
+                pdfDoc.text('________________________________', pageWidth - margin - 85, yPos);
+                pdfDoc.setFontSize(9);
+                pdfDoc.text('Cliente/Proprietário', pageWidth - margin - 60, yPos + 8, { align: 'center' });
+                
+                yPos += 25;
+                
+                // Rodapé - Incluir APENAS a data da avaliação
+                pdfDoc.setFontSize(8);
+                pdfDoc.setTextColor(100, 100, 100);
+                pdfDoc.text(`Documento gerado em: ${dataAvaliacao} às ${dados.hora_geracao}`, pageWidth / 2, pageHeight - 15, { align: 'center' });
+                pdfDoc.text(`Avaliação realizada em: ${dataAvaliacao}`, pageWidth / 2, pageHeight - 8, { align: 'center' });
+                
+                // Criar visualização HTML para o modal
+                criarVisualizacaoHTML(dados, marcaMoto, modeloMoto, dataAvaliacao);
+                
+            } catch (error) {
+                console.error('Erro ao criar conteúdo do PDF:', error);
+                throw error;
+            }
         }
-        
-        // ============================================
-        // TERMO DE RESPONSABILIDADE (NOVA PÁGINA)
-        // ============================================
-        
-        pdfDoc.addPage();
-        paginaAtual++;
-        yPos = margin;
-        
-        // Cabeçalho simplificado para termo (sem logo)
-        pdfDoc.setFontSize(14);
-        pdfDoc.setTextColor(255, 0, 51);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('TERMO DE RESPONSABILIDADE', pageWidth / 2, yPos, { align: 'center' });
-        
-        pdfDoc.setFontSize(8);
-        pdfDoc.setTextColor(100, 100, 100);
-        pdfDoc.text(`Página ${paginaAtual} - ${dados.placa}`, pageWidth / 2, yPos + 8, { align: 'center' });
-        
-        yPos += 20;
-        
-        pdfDoc.setDrawColor(255, 0, 51);
-        pdfDoc.setLineWidth(0.5);
-        pdfDoc.line(margin, yPos, pageWidth - margin, yPos);
-        yPos += 10;
-        
-        pdfDoc.setFontSize(10);
-        pdfDoc.setTextColor(0, 0, 0);
-        pdfDoc.setFont('helvetica', 'normal');
-        
-        const termoTexto = `Eu, abaixo assinado, declaro ter realizado a avaliação completa da motocicleta de placa ${dados.placa} (${marcaMoto} ${modeloMoto}) na data de ${dados.data_avaliacao}, no local de ${dados.local_avaliacao}, e confirmo que todas as informações contidas neste checklist são verídicas e correspondem ao estado real do veículo no momento da avaliação.`;
-        
-        const termoLinhas = pdfDoc.splitTextToSize(termoTexto, contentWidth);
-        termoLinhas.forEach(line => {
-            pdfDoc.text(line, margin, yPos);
-            yPos += 6;
-        });
-        
-        yPos += 15;
-        
-        // Assinatura do Avaliador
-        pdfDoc.setFontSize(11);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('ASSINATURA DO AVALIADOR', margin, yPos);
-        yPos += 8;
-        
-        pdfDoc.setFontSize(10);
-        pdfDoc.setFont('helvetica', 'normal');
-        pdfDoc.text('Nome: _________________________________________', margin, yPos);
-        yPos += 7;
-        pdfDoc.text(`Data: ${dados.data_avaliacao}`, margin, yPos);
-        pdfDoc.text(`Local: ${dados.local_avaliacao}`, margin + 80, yPos);
-        yPos += 15;
-        
-        // Assinatura do Cliente
-        pdfDoc.setFontSize(11);
-        pdfDoc.setFont('helvetica', 'bold');
-        pdfDoc.text('ASSINATURA DO CLIENTE/PROPRIETÁRIO', margin, yPos);
-        yPos += 8;
-        
-        pdfDoc.setFontSize(10);
-        pdfDoc.setFont('helvetica', 'normal');
-        pdfDoc.text('Nome: _________________________________________', margin, yPos);
-        yPos += 7;
-        pdfDoc.text('CPF/CNPJ: _______________________________', margin, yPos);
-        yPos += 7;
-        pdfDoc.text(`Data: ${dados.data_avaliacao}`, margin, yPos);
-        pdfDoc.text(`Local: ${dados.local_avaliacao}`, margin + 80, yPos);
-        yPos += 20;
-        
-        // Declaração do Cliente
-        const declaracaoTexto = "Declaro que recebi cópia deste checklist e que todas as informações foram apresentadas e explicadas pelo avaliador. Concordo com as condições descritas no documento.";
-        
-        pdfDoc.setFontSize(9);
-        pdfDoc.setFont('helvetica', 'italic');
-        const declaracaoLinhas = pdfDoc.splitTextToSize(declaracaoTexto, contentWidth - 20);
-        declaracaoLinhas.forEach(line => {
-            pdfDoc.text(line, margin + 10, yPos);
-            yPos += 6;
-        });
-        
-        yPos += 15;
-        
-        // Linhas para assinatura
-        pdfDoc.setFontSize(10);
-        pdfDoc.setFont('helvetica', 'normal');
-        
-        // Linha do Avaliador
-        pdfDoc.text('________________________________', margin + 30, yPos);
-        pdfDoc.setFontSize(9);
-        pdfDoc.text('Avaliador', margin + 55, yPos + 8, { align: 'center' });
-        
-        // Linha do Cliente
-        pdfDoc.setFontSize(10);
-        pdfDoc.text('________________________________', pageWidth - margin - 85, yPos);
-        pdfDoc.setFontSize(9);
-        pdfDoc.text('Cliente/Proprietário', pageWidth - margin - 60, yPos + 8, { align: 'center' });
-        
-        yPos += 25;
-        
-        // Rodapé
-        pdfDoc.setFontSize(8);
-        pdfDoc.setTextColor(100, 100, 100);
-        pdfDoc.text(`Documento gerado em: ${dados.data_geracao} às ${dados.hora_geracao}`, pageWidth / 2, pageHeight - 15, { align: 'center' });
-        pdfDoc.text('Sistema 2M Motos Digital - Checklist v3.2 • Termo de Responsabilidade', pageWidth / 2, pageHeight - 8, { align: 'center' });
-        
-        // Criar visualização HTML para o modal
-        criarVisualizacaoHTML(dados, marcaMoto, modeloMoto);
-        
-    } catch (error) {
-        console.error('Erro ao criar conteúdo do PDF:', error);
-        throw error;
-    }
-}
         
         async function fetchLogo() {
             try {
@@ -3863,7 +3875,7 @@
             }
         }
         
-        function criarVisualizacaoHTML(dados, marcaMoto, modeloMoto) {
+        function criarVisualizacaoHTML(dados, marcaMoto, modeloMoto, dataAvaliacao) {
             pdfContainer.innerHTML = '';
             
             const html = `
@@ -3875,7 +3887,10 @@
                     <div class="pdf-title">CHECKLIST DE AVALIAÇÃO DE MOTOCICLETA</div>
                     <div class="pdf-subtitle">2M MOTOS - SISTEMA PROFISSIONAL DE AVALIAÇÃO</div>
                     <div style="margin-top: 8px; color: #666; font-size: 8px;">
-                        Documento gerado em: ${dados.data_geracao} às ${dados.hora_geracao}
+                        Documento gerado em: ${dataAvaliacao} às ${dados.hora_geracao}
+                    </div>
+                    <div style="margin-top: 4px; color: #ff0033; font-size: 10px; font-weight: bold;">
+                        Avaliação realizada em: ${dataAvaliacao}
                     </div>
                 </div>
                 
@@ -3904,7 +3919,7 @@
                         </div>
                         <div class="pdf-item">
                             <div class="pdf-label">DATA DA AVALIAÇÃO</div>
-                            <div class="pdf-value">${dados.data_avaliacao || 'Não informada'}</div>
+                            <div class="pdf-value">${dataAvaliacao}</div>
                         </div>
                         <div class="pdf-item">
                             <div class="pdf-label">LOCAL DA AVALIAÇÃO</div>
@@ -4048,7 +4063,7 @@
                     <div class="termo-title">TERMO DE RESPONSABILIDADE</div>
                     
                     <div class="termo-text">
-                        Eu, abaixo assinado, declaro ter realizado a avaliação completa da motocicleta de placa <strong>${dados.placa}</strong> (${marcaMoto} ${modeloMoto}) na data de <strong>${dados.data_avaliacao}</strong>, no local de <strong>${dados.local_avaliacao}</strong>, e confirmo que todas as informações contidas neste checklist são verídicas e correspondem ao estado real do veículo no momento da avaliação.
+                        Eu, abaixo assinado, declaro ter realizado a avaliação completa da motocicleta de placa <strong>${dados.placa}</strong> (${marcaMoto} ${modeloMoto}) na data de <strong>${dataAvaliacao}</strong>, no local de <strong>${dados.local_avaliacao}</strong>, e confirmo que todas as informações contidas neste checklist são verídicas e correspondem ao estado real do veículo no momento da avaliação.
                     </div>
                     
                     <div class="termo-assinatura">
@@ -4059,7 +4074,7 @@
                                 <span>Nome: _________________________________________</span>
                             </div>
                             <div class="assinatura-info">
-                                <span>Data: ${dados.data_avaliacao}</span>
+                                <span>Data da Avaliação: ${dataAvaliacao}</span>
                                 <span>Local: ${dados.local_avaliacao}</span>
                             </div>
                         </div>
@@ -4074,7 +4089,7 @@
                                 <span>CPF/CNPJ: _______________________________</span>
                             </div>
                             <div class="assinatura-info">
-                                <span>Data: ${dados.data_avaliacao}</span>
+                                <span>Data da Avaliação: ${dataAvaliacao}</span>
                                 <span>Local: ${dados.local_avaliacao}</span>
                             </div>
                         </div>
@@ -4088,7 +4103,7 @@
                 <div class="pdf-footer">
                     <div class="pdf-generated">
                         Documento gerado digitalmente pelo Sistema 2M Motos<br>
-                        Emitido em: ${dados.data_completa} às ${dados.hora_geracao}<br>
+                        <strong>Data da avaliação: ${dataAvaliacao} às ${dados.hora_geracao}</strong><br>
                         <strong>Documento contém Termo de Responsabilidade</strong>
                     </div>
                     <div style="margin-top: 20px; font-size: 10px; color: #999;">
@@ -4244,7 +4259,7 @@
                             padding: 15px;
                             background: #f0f0f0;
                             border-left: 4px solid #00a8ff;
-                            border-radius: 4px;
+                            border-radius: 6px;
                             font-size: 13px;
                             line-height: 1.5;
                             font-style: italic;
@@ -4272,7 +4287,7 @@
                         <div class="print-title">CHECKLIST DE AVALIAÇÃO DE MOTOCICLETA</div>
                         <div>2M MOTOS - SISTEMA PROFISSIONAL DE AVALIAÇÃO</div>
                         <div style="margin-top: 10px; color: #666; font-size: 12px;">
-                            Documento gerado em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
+                            Data da avaliação: ${new Date().toLocaleDateString('pt-BR')}
                         </div>
                     </div>
                     
@@ -4281,7 +4296,7 @@
                     </div>
                     
                     <div class="page-number">
-                        Página 1 de 1 • Documento impresso em: ${new Date().toLocaleDateString('pt-BR')} às ${new Date().toLocaleTimeString('pt-BR')}
+                        Página 1 de 1 • Data da avaliação: ${new Date().toLocaleDateString('pt-BR')}
                     </div>
                     
                     <div style="text-align: center; margin-top: 50px; padding-top: 30px; border-top: 2px solid #eee; color: #666; font-size: 12px;">
@@ -4373,124 +4388,7 @@
         }
         
         // ============================================
-        // FUNÇÕES AUXILIARES PARA DATAS - CORRIGIDAS
-        // ============================================
-        
-        function formatarDataParaExibicao(dataString) {
-            if (!dataString) return 'Não informada';
-            
-            try {
-                // Tenta converter de string ISO (YYYY-MM-DD)
-                if (typeof dataString === 'string' && dataString.includes('-')) {
-                    const partes = dataString.split('-');
-                    if (partes.length === 3) {
-                        const data = new Date(`${partes[0]}-${partes[1]}-${partes[2]}`);
-                        if (!isNaN(data.getTime())) {
-                            const dia = String(data.getDate()).padStart(2, '0');
-                            const mes = String(data.getMonth() + 1).padStart(2, '0');
-                            const ano = data.getFullYear();
-                            return `${dia}/${mes}/${ano}`;
-                        }
-                    }
-                }
-                
-                // Tenta converter de Date object
-                const data = new Date(dataString);
-                if (!isNaN(data.getTime())) {
-                    const dia = String(data.getDate()).padStart(2, '0');
-                    const mes = String(data.getMonth() + 1).padStart(2, '0');
-                    const ano = data.getFullYear();
-                    return `${dia}/${mes}/${ano}`;
-                }
-                
-                // Se já estiver no formato brasileiro, retorna como está
-                if (typeof dataString === 'string' && dataString.includes('/')) {
-                    return dataString;
-                }
-                
-                return 'Data inválida';
-                
-            } catch (error) {
-                console.error('Erro ao formatar data para exibição:', error);
-                return 'Data inválida';
-            }
-        }
-        
-        function formatarDataParaSalvar(dataString) {
-            if (!dataString) return new Date().toISOString().split('T')[0];
-            
-            try {
-                // Se for string no formato brasileiro (DD/MM/YYYY)
-                if (typeof dataString === 'string' && dataString.includes('/')) {
-                    const partes = dataString.split('/');
-                    if (partes.length === 3) {
-                        const dataObj = new Date(`${partes[2]}-${partes[1]}-${partes[0]}`);
-                        if (!isNaN(dataObj.getTime())) {
-                            return dataObj.toISOString().split('T')[0];
-                        }
-                    }
-                }
-                
-                // Tenta converter normalmente
-                const dataObj = new Date(dataString);
-                if (!isNaN(dataObj.getTime())) {
-                    return dataObj.toISOString().split('T')[0];
-                }
-                
-                // Fallback para data atual
-                return new Date().toISOString().split('T')[0];
-                
-            } catch (error) {
-                console.error('Erro ao formatar data para salvar:', error);
-                return new Date().toISOString().split('T')[0];
-            }
-        }
-        
-        function formatarDataParaLista(dataString) {
-            if (!dataString || dataString === 'Não informada') return 'Não informada';
-            
-            try {
-                // Se já estiver no formato brasileiro
-                if (typeof dataString === 'string' && dataString.includes('/') && dataString.length === 10) {
-                    const partes = dataString.split('/');
-                    if (partes.length === 3 && partes[0].length === 2 && partes[1].length === 2 && partes[2].length === 4) {
-                        return dataString;
-                    }
-                }
-                
-                // Tenta converter de formato ISO (YYYY-MM-DD)
-                if (typeof dataString === 'string' && dataString.includes('-')) {
-                    const partes = dataString.split('-');
-                    if (partes.length === 3) {
-                        const dataObj = new Date(`${partes[0]}-${partes[1]}-${partes[2]}`);
-                        if (!isNaN(dataObj.getTime())) {
-                            const dia = String(dataObj.getDate()).padStart(2, '0');
-                            const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
-                            const ano = dataObj.getFullYear();
-                            return `${dia}/${mes}/${ano}`;
-                        }
-                    }
-                }
-                
-                // Tenta converter qualquer string de data
-                const dataObj = new Date(dataString);
-                if (!isNaN(dataObj.getTime())) {
-                    const dia = String(dataObj.getDate()).padStart(2, '0');
-                    const mes = String(dataObj.getMonth() + 1).padStart(2, '0');
-                    const ano = dataObj.getFullYear();
-                    return `${dia}/${mes}/${ano}`;
-                }
-                
-                return 'Não informada';
-                
-            } catch (error) {
-                console.error('Erro ao formatar data para lista:', error, dataString);
-                return 'Não informada';
-            }
-        }
-        
-        // ============================================
-        // SISTEMA DE GERENCIAMENTO DE CHECKLISTS SALVOS - ATUALIZADO
+        // SISTEMA DE GERENCIAMENTO DE CHECKLISTS SALVOS
         // ============================================
         
         function carregarChecklists() {
@@ -4540,19 +4438,19 @@
                     let dataChecklist;
                     
                     if (checklist.dataAvaliacao) {
-                        dataChecklist = new Date(checklist.dataAvaliacao);
+                        // Se já estiver no formato brasileiro (dd/mm/yyyy)
+                        if (typeof checklist.dataAvaliacao === 'string' && checklist.dataAvaliacao.includes('/')) {
+                            const partes = checklist.dataAvaliacao.split('/');
+                            if (partes.length === 3) {
+                                dataChecklist = new Date(`${partes[2]}-${partes[1]}-${partes[0]}`);
+                            }
+                        } else {
+                            dataChecklist = new Date(checklist.dataAvaliacao);
+                        }
+                        
                         if (isNaN(dataChecklist.getTime())) {
-                            // Se não for válida, tenta converter do formato brasileiro
-                            if (typeof checklist.dataAvaliacao === 'string' && checklist.dataAvaliacao.includes('/')) {
-                                const partes = checklist.dataAvaliacao.split('/');
-                                if (partes.length === 3) {
-                                    dataChecklist = new Date(`${partes[2]}-${partes[1]}-${partes[0]}`);
-                                }
-                            }
-                            if (isNaN(dataChecklist.getTime())) {
-                                // Se ainda não for válida, usa a data de criação
-                                dataChecklist = new Date(checklist.dataCriacao || checklist.data_geracao);
-                            }
+                            // Se não for válida, usa a data de criação
+                            dataChecklist = new Date(checklist.dataCriacao || checklist.data_geracao);
                         }
                     } else {
                         dataChecklist = new Date(checklist.dataCriacao || checklist.data_geracao);
@@ -4615,9 +4513,9 @@
                 row.className = 'checklist-row';
                 row.style.animationDelay = `${index * 0.05}s`;
                 
-                // Usar a função corrigida para formatar datas
-                const dataFormatada = formatarDataParaLista(checklist.data_avaliacao || checklist.dataAvaliacao);
-                const dataCriacaoFormatada = formatarDataParaLista(checklist.dataCriacao || checklist.data_geracao);
+                // Formatar datas corretamente
+                const dataFormatada = checklist.data_avaliacao || checklist.dataAvaliacao || 'Não informada';
+                const dataCriacaoFormatada = formatarDataParaExibicao(checklist.dataCriacao || checklist.data_geracao);
                 
                 row.innerHTML = `
                     <td>
@@ -4711,13 +4609,9 @@
             try {
                 const dados = coletarDados();
                 
-                // Garantir que a data seja salva no formato correto
-                const dataAvaliacaoFormatada = formatarDataParaExibicao(document.getElementById('dataAvaliacao').value);
-                
                 const checklist = {
                     id: generateId(),
                     ...dados,
-                    dataAvaliacao: dataAvaliacaoFormatada, // Salvar no formato brasileiro
                     dataCriacao: new Date().toISOString(),
                     status: 'completed',
                     fotos: dados.fotos || []
@@ -4760,7 +4654,7 @@
                     "marca_moto": checklist.marca_moto || '',
                     "modelo_moto": checklist.modelo_moto || '',
                     "km_atual": checklist.km_atual || '',
-                    "data_avaliacao": checklist.dataAvaliacao || checklist.data_avaliacao || '',
+                    "data_avaliacao": checklist.data_avaliacao || '',
                     "local_avaliacao": checklist.local_avaliacao || '',
                     "status": checklist.status || 'completed',
                     "data_criacao": new Date().toISOString(),
@@ -4819,31 +4713,23 @@
             document.getElementById('marcaMoto').value = checklist.marca_moto || '';
             document.getElementById('modeloMoto').value = checklist.modelo_moto || '';
             
-            // CORREÇÃO: Lidar melhor com datas
+            // Preencher a data do campo de avaliação corretamente
             let dataFormatada = '';
-            if (checklist.dataAvaliacao) {
+            if (checklist.data_avaliacao_input) {
+                // Se tiver o input original salvo (yyyy-mm-dd), usar ele
+                dataFormatada = checklist.data_avaliacao_input;
+            } else if (checklist.data_avaliacao) {
                 // Se já estiver no formato brasileiro (DD/MM/YYYY)
-                if (typeof checklist.dataAvaliacao === 'string' && checklist.dataAvaliacao.includes('/')) {
-                    const partes = checklist.dataAvaliacao.split('/');
+                if (typeof checklist.data_avaliacao === 'string' && checklist.data_avaliacao.includes('/')) {
+                    const partes = checklist.data_avaliacao.split('/');
                     if (partes.length === 3) {
                         // Converter para formato ISO (YYYY-MM-DD) para o input date
                         dataFormatada = `${partes[2]}-${partes[1]}-${partes[0]}`;
                     } else {
-                        dataFormatada = checklist.dataAvaliacao;
-                    }
-                } else {
-                    // Tentar converter de string ISO ou Date
-                    try {
-                        const dataObj = new Date(checklist.dataAvaliacao);
-                        if (!isNaN(dataObj.getTime())) {
-                            dataFormatada = dataObj.toISOString().split('T')[0];
-                        } else {
-                            dataFormatada = '';
-                        }
-                    } catch (error) {
-                        console.error('Erro ao processar data:', error);
                         dataFormatada = '';
                     }
+                } else {
+                    dataFormatada = '';
                 }
             }
             
@@ -4958,6 +4844,47 @@
         
         function generateId() {
             return Date.now().toString(36) + Math.random().toString(36).substr(2);
+        }
+        
+        // ============================================
+        // FUNÇÕES AUXILIARES PARA DATAS - CORRIGIDAS
+        // ============================================
+        
+        function formatarDataParaExibicao(dataString) {
+            if (!dataString) return 'Não informada';
+            
+            try {
+                // Tenta converter de string ISO (YYYY-MM-DD)
+                if (typeof dataString === 'string' && dataString.includes('-')) {
+                    const partes = dataString.split('-');
+                    if (partes.length === 3) {
+                        const dia = partes[2];
+                        const mes = partes[1];
+                        const ano = partes[0];
+                        return `${dia}/${mes}/${ano}`;
+                    }
+                }
+                
+                // Se já estiver no formato brasileiro, retorna como está
+                if (typeof dataString === 'string' && dataString.includes('/')) {
+                    return dataString;
+                }
+                
+                // Tenta converter de Date object
+                const data = new Date(dataString);
+                if (!isNaN(data.getTime())) {
+                    const dia = String(data.getDate()).padStart(2, '0');
+                    const mes = String(data.getMonth() + 1).padStart(2, '0');
+                    const ano = data.getFullYear();
+                    return `${dia}/${mes}/${ano}`;
+                }
+                
+                return 'Data inválida';
+                
+            } catch (error) {
+                console.error('Erro ao formatar data para exibição:', error);
+                return 'Data inválida';
+            }
         }
     </script>
 </body>
